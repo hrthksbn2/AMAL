@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="navigation-menu-three-actions-2">
+<meta name="habitrack-build" content="bottom-center-close-hold-menu-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -149,9 +149,9 @@ th.nm button{box-shadow:inset 4px 0 0 var(--ck,transparent)}
 .ncw input{flex:1;min-width:0;height:44px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 18px;font-size:16px}
 .ncw .btn{width:auto;height:44px;padding:0 20px}
 .fs button[data-nc]{border-style:dashed}
-.bar{grid-template-columns:1fr 1fr}
-.bar .cell:first-child{justify-items:start;padding-left:24px}
-.bar .cell:last-child{justify-items:end;padding-right:24px}
+.bar{grid-template-columns:1fr 1fr 1fr}
+.bar .cell:first-child{grid-column:1;justify-items:start;padding-left:24px}
+.bar .cell:last-child{grid-column:2;justify-items:center;padding:0}
 .dots{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .dot{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);padding:0;cursor:pointer;background:var(--bg)}
 .dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
@@ -842,7 +842,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const tableMode=pgN==="table";
   const choices=tableMode?["dashboard","calendar","organize"]:["table","dashboard","calendar"];
-  holdTargets=tableMode?{dashboard:{x:clamp(ox-75,34,innerWidth-34),y:clamp(oy-170,38,innerHeight-38)},calendar:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-205,38,innerHeight-38)}}:{table:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},dashboard:{x:clamp(ox-75,34,innerWidth-34),y:clamp(oy-170,38,innerHeight-38)},calendar:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-205,38,innerHeight-38)}};
+  holdTargets=tableMode?{dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-92,38,innerHeight-38)},calendar:{x:clamp(ox,34,innerWidth-34),y:clamp(oy-145,38,innerHeight-38)},organize:{x:clamp(ox+78,34,innerWidth-34),y:clamp(oy-92,38,innerHeight-38)}}:{table:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-92,38,innerHeight-38)},dashboard:{x:clamp(ox,34,innerWidth-34),y:clamp(oy-145,38,innerHeight-38)},calendar:{x:clamp(ox+78,34,innerWidth-34),y:clamp(oy-92,38,innerHeight-38)}};
   const icons={add:IC.add,organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl};
   const labels={add:"Add Habit",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table"};
   choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
