@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="ios-pinch-gesture-block-dash-calendar-journal-1">
+<meta name="habitrack-build" content="ios-safari-pinch-disable-capture-viewport-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -427,9 +427,9 @@ function render(){
 
 let activeJournalKey=null,activeJournalEditable=false;
 function journalDateLabel(k){const d=new Date(k+"T00:00:00"),l=L();return l.wdf[d.getDay()]+", "+d.getDate()+" "+l.mo[d.getMonth()]+" "+d.getFullYear()}
-function openJournal(k,editable){const todayKey=key(new Date()),isToday=k===todayKey;editable=editable||isToday;activeJournalKey=k;activeJournalEditable=editable;const l=L();let entry=S.journals[k];if(editable&&!entry){entry=S.journals[k]={text:"",title:"",createdAt:new Date().toISOString()};save()}const stamp=entry&&entry.createdAt?new Date(entry.createdAt):new Date(k+"T12:00:00");$("#journalDate").textContent=journalDateLabel(k)+(isToday?" · TODAY":"");$("#journalTime").textContent=entry&&entry.createdAt?stamp.toLocaleTimeString(S.lang==="ms"?"ms-MY":"en-MY",{hour:"numeric",minute:"2-digit"}):"";const times=S.tm[k]||{};$("#journalWakeLabel").textContent=S.lang==="ms"?"Bangun":"Wake up";$("#journalSleepLabel").textContent=S.lang==="ms"?"Tidur":"Sleep";$("#journalWakeValue").textContent=fmtA(times.w);$("#journalSleepValue").textContent=fmtA(times.s);$("#journalSwipeHint").textContent=S.lang==="ms"?"← Semalam · SWIPE · Esok →":"← Yesterday · SWIPE · Tomorrow →";const title=$("#journalTitle");title.value=(entry&&entry.title)||"";title.readOnly=!editable;title.placeholder=S.lang==="ms"?"Tajuk":"Title";const area=$("#journalText");area.value=(entry&&entry.text)||"";area.readOnly=!editable;area.placeholder=editable?l.writeJournal:"";$("#journalEdit").hidden=editable||isToday;$("#journalSave").hidden=!editable;$("#journalPage").hidden=false;document.body.classList.add("journal-open");document.body.style.overflow="hidden";$("#pg svg").innerHTML=IC.tbl;$("#pg").setAttribute("aria-label",l.gtbl)}
+function openJournal(k,editable){const todayKey=key(new Date()),isToday=k===todayKey;editable=editable||isToday;activeJournalKey=k;activeJournalEditable=editable;const l=L();let entry=S.journals[k];if(editable&&!entry){entry=S.journals[k]={text:"",title:"",createdAt:new Date().toISOString()};save()}const stamp=entry&&entry.createdAt?new Date(entry.createdAt):new Date(k+"T12:00:00");$("#journalDate").textContent=journalDateLabel(k)+(isToday?" · TODAY":"");$("#journalTime").textContent=entry&&entry.createdAt?stamp.toLocaleTimeString(S.lang==="ms"?"ms-MY":"en-MY",{hour:"numeric",minute:"2-digit"}):"";const times=S.tm[k]||{};$("#journalWakeLabel").textContent=S.lang==="ms"?"Bangun":"Wake up";$("#journalSleepLabel").textContent=S.lang==="ms"?"Tidur":"Sleep";$("#journalWakeValue").textContent=fmtA(times.w);$("#journalSleepValue").textContent=fmtA(times.s);$("#journalSwipeHint").textContent=S.lang==="ms"?"← Semalam · SWIPE · Esok →":"← Yesterday · SWIPE · Tomorrow →";const title=$("#journalTitle");title.value=(entry&&entry.title)||"";title.readOnly=!editable;title.placeholder=S.lang==="ms"?"Tajuk":"Title";const area=$("#journalText");area.value=(entry&&entry.text)||"";area.readOnly=!editable;area.placeholder=editable?l.writeJournal:"";$("#journalEdit").hidden=editable||isToday;$("#journalSave").hidden=!editable;$("#journalPage").hidden=false;document.body.classList.add("journal-open");document.body.style.overflow="hidden";applyPinchPolicy();$("#pg svg").innerHTML=IC.tbl;$("#pg").setAttribute("aria-label",l.gtbl)}
 function editJournal(){activeJournalEditable=true;$("#journalTitle").readOnly=false;const area=$("#journalText");area.readOnly=false;area.placeholder=L().writeJournal;$("#journalEdit").hidden=true;$("#journalSave").hidden=false;$("#journalTitle").focus({preventScroll:true})}
-function closeJournal(){$("#journalPage").hidden=true;document.body.classList.remove("journal-open");document.body.style.overflow="";barUI()}
+function closeJournal(){$("#journalPage").hidden=true;document.body.classList.remove("journal-open");document.body.style.overflow="";applyPinchPolicy();barUI()}
 function saveJournal(){const k=activeJournalKey||key(new Date()),entry=S.journals[k]||{createdAt:new Date().toISOString()};if(!entry.createdAt)entry.createdAt=new Date().toISOString();entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[k]=entry;save();closeJournal();render()}
 
 const EL=[["bg","--bg"],["app","--c-app",13,10,28],["yr","--c-yr",15,10,40],["mo","--c-mo",48,14,80],["ar","--c-ar",28,16,38],["nm","--c-nm",11,8,20],["dt","--c-dt",11,7,18],["wd","--c-wd",11,6,16],["ln","--gl"],["tk","--c-tk",26,6,26],["td","--c-td"],["ad","--c-ad"],["lg","--c-lg",8,6,16],["st","--c-st"],["bar","--c-bar"],["hd","--c-hd"],["we","--c-we"],["cn","--c-cn",11,7,16],["tw","--c-tw",11,7,12],["ts","--c-ts",11,7,12],["wb","--c-wb",2,1,6],["wk","--c-wk",11,6,14],["rl","--c-rl",11,7,16],["dcb","--c-dcb"],["dcl","--c-dcl",9,7,14],["dcv","--c-dcv",24,14,34],["dcs","--c-dcs",11,8,16],["dhd","--c-dhd",11,8,16],["dch","--c-dch"],["dhr","--c-dhr",12,9,18],["kwd","--c-kwd",10,8,16],["kdn","--c-kdn",12,9,18],["kct","--c-kct",9,7,14],["kfl","--c-kfl"],["kbs","--c-kbs"],["ktd","--c-ktd"],["jhead","--c-jhead",14,9,22],["jdate","--c-jdate",20,12,32],["jtime","--c-jtime",13,8,20],["jtext","--c-jtext",17,12,24],["jline","--c-jline"],["jcardbg","--c-jcardbg"],["jcardborder","--c-jcardborder"],["jcl","--c-jcl",11,8,16],["jcv","--c-jcv",16,10,24],["jhint","--c-jhint",11,8,18],["jblank","--c-jblank"],["jwritten","--c-jwritten"]];
@@ -546,7 +546,7 @@ const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 
 function barUI(){const l=L();document.documentElement.dataset.pg=pgN;
  $("#pg svg").innerHTML=pgN==="table"?IC.dash:IC.tbl;$("#pg").setAttribute("aria-label",pgN==="table"?l.gdash:l.gtbl);
  $("#ad .add svg").innerHTML=pgN==="table"?IC.add:pgN==="dash"?IC.cal:IC.dash;$("#ad").setAttribute("aria-label",pgN==="table"?l.add:pgN==="dash"?l.gcal:l.gdash)}
-function setPage(n){pgN=n;$("#v").hidden=n!=="table";$("#dash").hidden=n!=="dash";$("#cal").hidden=n!=="cal";scrollTo(0,0);render()}
+function setPage(n){pgN=n;$("#v").hidden=n!=="table";$("#dash").hidden=n!=="dash";$("#cal").hidden=n!=="cal";applyPinchPolicy();scrollTo(0,0);render()}
 const dayPct=(k,ids)=>{if(!ids.length)return 0;const st=new Set(ids);let n=0;for(const id of (S.logs[k]||[]))if(st.has(id))n++;return n/ids.length};
 const hPct=(h,p)=>{const ks=rng(p);let n=0;for(const k of ks)if((S.logs[k]||[]).includes(h.id))n++;return ks.length?Math.round(100*n/ks.length):0};
 const hcl=h=>{const c=S.cats.find(x=>x.id===h.cat);return c?mixc(c.col,subSat(c,h.sub)):"var(--ink)"};
@@ -697,12 +697,21 @@ $("#v").addEventListener("pointerdown",e=>{
  const tm=setTimeout(()=>{off();beginDrag(tr,isCh,x0,y0)},230);
  addEventListener("pointermove",chk);addEventListener("pointerup",off);addEventListener("pointercancel",off)});
 document.addEventListener("touchmove",ev=>{if(dragging)ev.preventDefault()},{passive:false});
-// Block iOS Safari pinch gestures only on Dashboard, Calendar and Journal; keep one-finger scrolling.
-const noPinchZone = "#dash,#cal,#journalPage";
-const blockSafariPinch = ev => { if (ev.target && ev.target.closest && ev.target.closest(noPinchZone)) ev.preventDefault(); };
-document.addEventListener("gesturestart", blockSafariPinch, {passive:false});
-document.addEventListener("gesturechange", blockSafariPinch, {passive:false});
-document.addEventListener("touchmove", ev => { if (ev.touches && ev.touches.length > 1 && ev.target && ev.target.closest && ev.target.closest(noPinchZone)) ev.preventDefault(); }, {passive:false});
+// iOS Safari pinch policy: disable zoom on Dashboard, Calendar and Journal only.
+const viewportMeta = document.querySelector('meta[name="viewport"]');
+function pinchDisabledNow(){return pgN==="dash"||pgN==="cal"||!$("#journalPage").hidden}
+function applyPinchPolicy(){
+  if(!viewportMeta)return;
+  viewportMeta.setAttribute("content",pinchDisabledNow()
+    ?"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    :"width=device-width, initial-scale=1, viewport-fit=cover");
+}
+const blockSafariPinch = ev => {if(pinchDisabledNow())ev.preventDefault()};
+document.addEventListener("gesturestart",blockSafariPinch,{capture:true,passive:false});
+document.addEventListener("gesturechange",blockSafariPinch,{capture:true,passive:false});
+document.addEventListener("gestureend",blockSafariPinch,{capture:true,passive:false});
+document.addEventListener("touchmove",ev=>{if(pinchDisabledNow()&&ev.touches&&ev.touches.length>1)ev.preventDefault()},{capture:true,passive:false});
+applyPinchPolicy();
 $("#ssl").addEventListener("input",e=>{const c=S.cats.find(x=>x.id===sCat),s=c&&(c.subs||[]).find(x=>x.id===sSub);if(!s)return;s.s=+e.target.value;$("#sso").textContent=s.s+"%";save();render();const p=$("#sp [aria-pressed=true]");if(p)p.style.background=mixc(c.col,s.s)});
 function openSheet(id){
  const l=L(),h=S.habits.find(x=>x.id===id);
