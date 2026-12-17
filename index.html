@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="logo-jpeg-main-icon-1">
+<meta name="habitrack-build" content="backup-export-import-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -261,6 +261,7 @@ html[data-hy=r] .hd{justify-content:flex-end}
 .sb small{font-size:7.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb b{font-size:13px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 .hl-settings.off{opacity:.35;filter:grayscale(1);pointer-events:none}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.backup-actions .btn{font-size:12px;padding:12px 8px}
 .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 4px}
 .sb small{text-transform:none}
 .sb small:first-of-type{text-transform:uppercase}
@@ -354,6 +355,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssT">
 <h2 id="ssT"></h2>
 <div id="sb"></div>
+<div class="backup-actions"><button type="button" class="btn ghost" data-bu="export">Export Backup (.json)</button><button type="button" class="btn ghost" data-bu="import">Import Backup (.json)</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 <button class="btn ghost" id="rs"></button>
 </div></div>
 <div id="journalPage" hidden><header class="jtop"><div class="jmeta"><div id="journalDate"></div><small id="journalTime"></small></div><div class="jactions"><button type="button" id="journalEdit" aria-label="Edit" hidden><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" id="journalSave" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button></div></header><input id="journalTitle" type="text" maxlength="100" aria-label="Journal title" placeholder="Title"><textarea id="journalText" aria-label="Journal entry" placeholder="Write your thoughts..."></textarea><div class="jsummary"><div><small id="journalWakeLabel">Wake up</small><b id="journalWakeValue">–</b></div><div><small id="journalSleepLabel">Sleep</small><b id="journalSleepValue">–</b></div></div><div class="jswipehint" id="journalSwipeHint">← Yesterday · SWIPE · Tomorrow →</div></div>
@@ -382,6 +384,38 @@ let cur=new Date(),scr=true,ref=null,tm,ed=null,dz=false;
 cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 
 function save(){S.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(push,700)}
+ function exportBackup(){
+  try{
+   const payload={app:"Habitrack",formatVersion:1,exportedAt:new Date().toISOString(),data:S};
+   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="Habitrack-Backup-"+new Date().toISOString().slice(0,10)+".json";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){alert("Backup export failed. Please try again.")}
+ }
+ function importBackup(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const parsed=JSON.parse(String(reader.result||""));
+    const data=parsed&&parsed.app==="Habitrack"&&parsed.data?parsed.data:parsed;
+    if(!data||!Array.isArray(data.habits)||!data.logs||typeof data.logs!=="object"||Array.isArray(data.logs))throw new Error("Invalid backup");
+    if(!confirm("Import this backup? Your current Habitrack data will be replaced. Export your current data first if you want to keep it."))return;
+    S=data;
+    if(!S.journals||typeof S.journals!=="object")S.journals={};
+    if(!S.cats)S.cats=DEFCATS.map(c=>({...c}));
+    if(!S.tm)S.tm={};
+    if(!S.ui)S.ui={col:{},sz:{}};
+    localStorage.setItem(LS,JSON.stringify(S));
+    clearTimeout(tm);tm=null;
+    setStack=[];render();applyUI();renderSet();
+    alert("Backup imported successfully.");
+   }catch(e){alert("This file is not a valid Habitrack backup. Your current data was not changed.")}
+  };
+  reader.onerror=()=>alert("Could not read this backup file.");
+  reader.readAsText(file);
+ }
 async function push(){if(!ref)return;try{await ref.set({t:S.t,j:JSON.stringify(S)})}catch(e){}}
 (async()=>{try{
  if(!window.claude||!claude.use)return;
@@ -747,7 +781,7 @@ document.querySelector("#v").addEventListener("click",e=>{const b=e.target.close
 $("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -762,6 +796,8 @@ document.addEventListener("click",e=>{
  if(d.sb!==undefined){sSub=d.sb||null;subUI();return}
  if(d.sa){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=c.subs||[];const n={id:uid(),s:Math.max(20,100-20*(c.subs.length+1))};c.subs.push(n);sSub=n.id;save();render();subUI()}return}
  if(t.id==="sdl"){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=(c.subs||[]).filter(x=>x.id!==sSub);sSub=null;save();render();subUI()}return}
+ if(d.bu==="export"){exportBackup();return}
+ if(d.bu==="import"){$("#backupFile").click();return}
  if(d.stat){cyc[d.stat]=(cyc[d.stat]||0)+1;renderStats();return}
  if(d.hs){if(S.ui.hcards===false)return;const q=d.hs.split(":"),i=+q[0],id=q[1],hc=S.ui.hc,j=hc.indexOf(id);if(j>=0)hc[j]=hc[i];hc[i]=id;save();renderStats();renderSet();return}
  if(t.id==="stx"){$("#stt").hidden=true;return}
@@ -799,6 +835,7 @@ document.addEventListener("click",e=>{
  if(t.id==="sv")return saveSheet();
  if(t.id==="dl")return delHabit();
  if(t.classList.contains("bk")){closeSheet();$("#ss").hidden=true;$("#tsh").hidden=true;$("#stt").hidden=true}});
+$("#backupFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importBackup(f);e.target.value=""});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sh").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="in")saveSheet();if(e.key==="Enter"&&e.target.id==="nci")addCat()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 render();
