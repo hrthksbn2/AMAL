@@ -402,13 +402,12 @@ function save(){S.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}ca
     const data=parsed&&parsed.app==="Habitrack"&&parsed.data?parsed.data:parsed;
     if(!data||!Array.isArray(data.habits)||!data.logs||typeof data.logs!=="object"||Array.isArray(data.logs))throw new Error("Invalid backup");
     if(!confirm("Import this backup? Your current Habitrack data will be replaced. Export your current data first if you want to keep it."))return;
-    S=data;
-    if(!S.journals||typeof S.journals!=="object")S.journals={};
-    if(!S.cats)S.cats=DEFCATS.map(c=>({...c}));
-    if(!S.tm)S.tm={};
-    if(!S.ui)S.ui={col:{},sz:{}};
-    localStorage.setItem(LS,JSON.stringify(S));
-    clearTimeout(tm);tm=null;
+    const restored={...data};
+    if(!restored.journals||typeof restored.journals!=="object")restored.journals={};
+    if(!restored.cats)restored.cats=DEFCATS.map(c=>({...c}));
+    if(!restored.tm)restored.tm={};
+    if(!restored.ui)restored.ui={col:{},sz:{}};
+    S=restored;save();
     setStack=[];render();applyUI();renderSet();
     alert("Backup imported successfully.");
    }catch(e){alert("This file is not a valid Habitrack backup. Your current data was not changed.")}
@@ -552,6 +551,7 @@ function rowHTML(k){
 const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{}}),pg=setStack[setStack.length-1]||"";pkK=null;
+  const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=!!pg;
  const cid=pg.startsWith("cat:")?pg.slice(4):"",cat=cid?S.cats.find(c=>c.id===cid):null,gi=pg.startsWith("col:")?pg.slice(4):"";
  const ttl=!pg?l.se:pg==="lang"?l.lg:pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:gi?l[gi]:cat?esc(cat.n):l.se;
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
