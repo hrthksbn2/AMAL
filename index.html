@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-font-locked-plus-jakarta-1">
+<meta name="habitrack-build" content="font-categories-settings-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -92,6 +92,7 @@ tr.jr{height:36px!important}tr.jr>th,tr.jr>td{height:36px!important;min-height:3
 :root{--ac:#FF8A1F;--c-td:var(--ac);--c-ad:var(--ac);--on-td:#000;--on-ad:#000}
 button,input{letter-spacing:inherit}
 body{font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;letter-spacing:-.02em}
+.fc b,.sb b{font-family:var(--font-hero,"Plus Jakarta Sans"),system-ui,sans-serif}.app,.yr,.hd h1{font-family:var(--font-title,"Plus Jakarta Sans"),system-ui,sans-serif}.dh{font-family:var(--font-section,"Plus Jakarta Sans"),system-ui,sans-serif}.hb span,#journalTitle,#journalText{font-family:var(--font-body,"Plus Jakarta Sans"),system-ui,sans-serif}.fc small,.fc span,.sb small,.cd b,.cd small,.jsummary b{font-family:var(--font-data,"Plus Jakarta Sans"),system-ui,sans-serif}.jmeta small,.jswipehint,.jsummary small{font-family:var(--font-labels,"Plus Jakarta Sans"),system-ui,sans-serif}
 .app{font-weight:500;letter-spacing:.01em}
 .yr,.hd h1{font-weight:400;letter-spacing:-.04em}
 .nv svg{stroke-width:1.6}
@@ -441,6 +442,7 @@ function saveJournal(){const k=activeJournalKey||key(new Date()),entry=S.journal
 
 const EL=[["bg","--bg"],["app","--c-app",13,10,28],["yr","--c-yr",15,10,40],["mo","--c-mo",48,14,80],["ar","--c-ar",28,16,38],["nm","--c-nm",11,8,20],["dt","--c-dt",11,7,18],["wd","--c-wd",11,6,16],["ln","--gl"],["tk","--c-tk",26,6,26],["td","--c-td"],["ad","--c-ad"],["lg","--c-lg",8,6,16],["st","--c-st"],["bar","--c-bar"],["hd","--c-hd"],["we","--c-we"],["cn","--c-cn",11,7,16],["tw","--c-tw",11,7,12],["ts","--c-ts",11,7,12],["wb","--c-wb",2,1,6],["wk","--c-wk",11,6,14],["rl","--c-rl",11,7,16],["dcb","--c-dcb"],["dcl","--c-dcl",9,7,14],["dcv","--c-dcv",24,14,34],["dcs","--c-dcs",11,8,16],["dhd","--c-dhd",11,8,16],["dch","--c-dch"],["dhr","--c-dhr",12,9,18],["kwd","--c-kwd",10,8,16],["kdn","--c-kdn",12,9,18],["kct","--c-kct",9,7,14],["kfl","--c-kfl"],["kbs","--c-kbs"],["ktd","--c-ktd"],["jhead","--c-jhead",14,9,22],["jdate","--c-jdate",20,12,32],["jtime","--c-jtime",13,8,20],["jtext","--c-jtext",17,12,24],["jline","--c-jline"],["jcardbg","--c-jcardbg"],["jcardborder","--c-jcardborder"],["jcl","--c-jcl",11,8,16],["jcv","--c-jcv",16,10,24],["jhint","--c-jhint",11,8,18],["jblank","--c-jblank"],["jwritten","--c-jwritten"],["hcb","--c-hcb"],["hcf","--c-hcf"]];
 const FONTS=["Plus Jakarta Sans","Inter","Space Grotesk","IBM Plex Mono","Square","TT Octosquares Trial Bold","Symtext"];
+const FONT_CATS=[{id:"hero",n:"Display / Hero",d:"Big headline numbers on Dashboard cards and Table header cards."},{id:"title",n:"Page Titles",d:"App name, year and month headings."},{id:"section",n:"Section Titles",d:"Dashboard section headings."},{id:"body",n:"Body Text",d:"Habit names and journal writing."},{id:"data",n:"Numbers / Data",d:"Small stats, dates and calendar numbers."},{id:"labels",n:"Labels / Captions",d:"Small labels, journal time and helper text."}];
 const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255)};
 function applyUI(){
  if(!S.cats)S.cats=DEFCATS.map(c=>({...c}));if(!S.tm)S.tm={};
@@ -457,7 +459,7 @@ function applyUI(){
  document.documentElement.dataset.tks=u.tick||"circle";
  u.aw!=null?r.setProperty("--arw",u.aw):r.removeProperty("--arw");
  u.ln?r.setProperty("--ln",u.ln+"px"):r.removeProperty("--ln");
- document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:""}
+ document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:"";for(const c of FONT_CATS){const v=u.fonts&&u.fonts[c.id];if(v&&FONTS.includes(v))r.setProperty("--font-"+c.id,`"${v}"`);else r.removeProperty("--font-"+c.id)}}
 function curHex(v){const e=document.createElement("i");e.style.color="var("+v+")";document.body.appendChild(e);const cs=getComputedStyle(e).color,m=cs.match(/[\d.]+/g),sc=cs.startsWith("color(")?255:1;e.remove();return "#"+m.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(+x*sc))).toString(16).padStart(2,"0")).join("")}
 function h2x(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 function x2h(x){const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,mx?d/mx:0,mx]}
@@ -517,13 +519,14 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{}}),pg=setStack[setStack.length-1]||"";pkK=null;
  const cid=pg.startsWith("cat:")?pg.slice(4):"",cat=cid?S.cats.find(c=>c.id===cid):null,gi=pg.startsWith("col:")?pg.slice(4):"";
- const ttl=!pg?l.se:pg==="lang"?l.lg:pg==="font"?l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:gi?l[gi]:cat?esc(cat.n):l.se;
+ const ttl=!pg?l.se:pg==="lang"?l.lg:pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:gi?l[gi]:cat?esc(cat.n):l.se;
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=!!pg;
  let h="";
  if(!pg)h=`<div class="nl">${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}<button class="nr act" data-org="1"><span>${l.og}</span><em>≡</em></button></div>`;
  else if(pg==="lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Malaysia"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
- else if(pg==="font")h=`<div class="fs">${FONTS.map(f=>`<button data-f="${f}" style="font-family:'${f}'" aria-pressed="${(u.font||FONTS[0])===f}">${f}</button>`).join("")}</div>`;
+ else if(pg==="font")h=`<div class="nl">${FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`).join("")}</div>`;
+ else if(pg.startsWith("fontcat:")){const c=FONT_CATS.find(x=>x.id===pg.slice(8));h=c?`<p class="sub">${c.d}</p><div class="fs">${FONTS.map(f=>`<button data-fc="${c.id}:${f}" aria-pressed="${((u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans")===f}">${f}</button>`).join("")}</div>`:""}
  else if(pg==="col")h=`<div class="nl">${GROUPS.map(([g,ks])=>nav("col:"+g,l[g],ks.length)).join("")}</div>`;
  else if(gi){const g=GROUPS.find(x=>x[0]===gi);h=g?g[1].map(k=>rowHTML(k)).join(""):"";if(gi==="gh")h=`<div class="rw"><div class="rh"><span>${l.hc}</span><button class="mb" data-hcards="1" aria-pressed="${u.hcards!==false}">${u.hcards===false?l.hcoff:l.hcon}</button></div></div>`+h}
  else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} \u00b7 ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}<p class="sub">${l.hcn}</p></div>`;
@@ -744,7 +747,7 @@ document.querySelector("#v").addEventListener("click",e=>{const b=e.target.close
 $("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -783,6 +786,7 @@ document.addEventListener("click",e=>{
  if(d.szp){if(clipS==null)return;const e=EL.find(x=>x[0]===d.szp),v=Math.max(e[3],Math.min(e[4],clipS)),r=$("#r-"+d.szp),i=r&&r.querySelector("[data-z]");S.ui.sz[d.szp]=v;if(i){i.value=v;i.nextElementSibling.textContent=v+"px"}applyUI();save();return}
  if(d.cp){clipC=catOf(d.cp)?catOf(d.cp).col:S.ui.col[d.cp]||(d.cp==="tk"?tk0():curHex(EL.find(e=>e[0]===d.cp)[1]));document.querySelectorAll("[data-ps]").forEach(b=>{b.disabled=false;b.querySelector("i").style.background=clipC});return}
  if(d.ps){if(!clipC)return;if(catOf(d.ps)){catOf(d.ps).col=clipC;render()}else S.ui.col[d.ps]=clipC;$("#r-"+d.ps+" .swb").style.background=clipC;if(pkK===d.ps){[H,Sv,V]=x2h(clipC);pkUI()}applyUI();save();return}
+ if(d.fc){const q=d.fc.split(":"),id=q.shift(),font=q.join(":");S.ui.fonts=S.ui.fonts||{};S.ui.fonts[id]=font;applyUI();save();renderSet();return}
  if(d.f){S.ui.font=d.f;applyUI();save();document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===d.f));return}
  if(t.id==="st"){setStack=[];renderSet();$("#ss").hidden=false;return}
  if(t.id==="rs"){S.ui={col:{},sz:{}};applyUI();save();renderSet();return}
