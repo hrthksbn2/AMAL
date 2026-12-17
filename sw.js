@@ -1,4 +1,4 @@
-const CACHE_NAME = "habitrack-pages-v1";
+const CACHE_NAME = "habitrack-pages-v2";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -6,6 +6,7 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
+    await Promise.all((await caches.keys()).filter(name => name.startsWith("habitrack-pages-") && name !== CACHE_NAME).map(name => caches.delete(name)));
     await self.clients.claim();
     const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     await Promise.all(clients.map(client => client.navigate(client.url).catch(() => null)));
@@ -19,7 +20,7 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     try {
-      const freshRequest = new Request(request, { cache: "no-store" });
+      const freshRequest = new Request(request, { cache: "no-store", headers: new Headers([...request.headers, ["Cache-Control", "no-cache"]]) });
       const response = await fetch(freshRequest);
 
       if (response.ok) {
