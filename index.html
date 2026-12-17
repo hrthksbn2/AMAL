@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="radial-hold-menu-four-actions-1">
+<meta name="habitrack-build" content="navigation-menu-settings-tiles-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -149,7 +149,7 @@ th.nm button{box-shadow:inset 4px 0 0 var(--ck,transparent)}
 .ncw input{flex:1;min-width:0;height:44px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 18px;font-size:16px}
 .ncw .btn{width:auto;height:44px;padding:0 20px}
 .fs button[data-nc]{border-style:dashed}
-.bar{grid-template-columns:1fr 1fr 1fr}
+.bar{grid-template-columns:1fr 1fr}
 .bar .cell:first-child{justify-items:start;padding-left:24px}
 .bar .cell:last-child{justify-items:end;padding-right:24px}
 .dots{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
@@ -234,12 +234,13 @@ th.dg{z-index:7}
 .org td.dg,.org th.dg{background:color-mix(in srgb,var(--ink) 10%,var(--bg))!important}
 .sz .sl{font-size:12px;min-width:68px;color:var(--mute)}
 .nl{margin-top:14px;border-top:1px solid var(--ink)}
-.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:0;margin-top:8px}
-.settings-grid .nr{position:relative;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:flex-start;min-width:0;min-height:0;width:100%;height:auto;aspect-ratio:1/1;padding:14px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:14px;line-height:1.25;white-space:normal}
-.settings-grid .nr span{flex:1;min-width:0;overflow-wrap:anywhere}
-.settings-grid .nr em{font-size:11px;max-width:42%;overflow-wrap:anywhere;text-align:right}
-.settings-grid .nr::after{position:absolute;right:10px;top:8px;font-size:20px}
+.settings-grid,.nl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:0;margin-top:8px}
+.settings-grid .nr,.nl .nr{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:0;width:100%;height:auto;aspect-ratio:1/1;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:11px;line-height:1.2;text-align:center;white-space:normal;overflow:hidden}
+.settings-grid .nr span,.nl .nr span{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.settings-grid .nr em,.nl .nr em{font-size:9px;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.settings-grid .nr::after,.nl .nr::after{position:absolute;right:5px;top:3px;font-size:14px}
 .settings-grid .nr.act{border-style:dashed}
+.nl .nr.lr{flex-direction:column}
 .nr{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0;background:none;border:0;border-bottom:1px solid var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer;color:inherit}
 .nr span{flex:1;min-width:0}
 .nr em{font-style:normal;color:var(--mute);font-size:14px}
@@ -348,7 +349,6 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <nav class="bar" aria-label="Dashboard">
 
 <button class="cell" id="st"><svg class="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-<button class="cell" id="pg"><svg class="gear" viewBox="0 0 24 24"></svg></button>
 <button class="cell" id="ad"><span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
 
 </nav>
@@ -636,7 +636,7 @@ function clearTime(){
 let pgN="table",dashRange="30d",dashHabit=null;
 const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',tbl:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
 function barUI(){const l=L();document.documentElement.dataset.pg=pgN;
- $("#pg svg").innerHTML=pgN==="table"?IC.dash:IC.tbl;$("#pg").setAttribute("aria-label",pgN==="table"?l.gdash:l.gtbl);
+ 
  $("#ad .add svg").innerHTML=pgN==="table"?IC.add:pgN==="dash"?IC.cal:IC.dash;$("#ad").setAttribute("aria-label",pgN==="table"?l.add:pgN==="dash"?l.gcal:l.gdash)}
 function setPage(n){pgN=n;$("#v").hidden=n!=="table";$("#dash").hidden=n!=="dash";$("#cal").hidden=n!=="cal";applyPinchPolicy();scrollTo(0,0);render()}
 const dayPct=(k,ids)=>{if(!ids.length)return 0;const st=new Set(ids);let n=0;for(const id of (S.logs[k]||[]))if(st.has(id))n++;return n/ids.length};
@@ -840,19 +840,21 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   addHoldConsumed=true;
   const r=$("#ad .add").getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;holdOrigin={x:ox,y:oy};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  holdTargets={add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-25,38,innerHeight-38)},dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-185,38,innerHeight-38)},calendar:{x:clamp(ox-170,34,innerWidth-34),y:clamp(oy-120,38,innerHeight-38)}};
-  const icons={add:IC.add,organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal};
-  const labels={add:"Add Habit",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar"};
-  ["add","organize","dashboard","calendar"].forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
+  const tableMode=pgN==="table";
+  const choices=tableMode?["add","organize","dashboard","calendar"]:["table","dashboard","calendar"];
+  holdTargets=tableMode?{add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-25,38,innerHeight-38)},dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-185,38,innerHeight-38)},calendar:{x:clamp(ox-170,34,innerWidth-34),y:clamp(oy-120,38,innerHeight-38)}}:{table:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-25,38,innerHeight-38)},dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-145,38,innerHeight-38)},calendar:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-120,38,innerHeight-38)}};
+  const icons={add:IC.add,organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl};
+  const labels={add:"Add Habit",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table"};
+  choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
   requestAnimationFrame(()=>{Object.keys(holdTargets).forEach(id=>{const b=holdMenu.find(q=>q.dataset.choice===id),p=holdTargets[id];if(b){b.style.left=p.x+"px";b.style.top=p.y+"px"}});updateHoldMenu(x,y)});
  };
  $("#ad").addEventListener("pointerdown",e=>{if(e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
- document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="add")openSheet(null);else if(chosen==="organize")enterOrg();else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="add")openSheet(null);else if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -900,8 +902,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  if(t.id==="st"){setStack=[];renderSet();$("#ss").hidden=false;return}
  if(t.id==="rs"){S.ui={col:{},sz:{}};applyUI();save();renderSet();return}
  if(t.id==="pv"||t.id==="nx"){cur=new Date(cur.getFullYear(),cur.getMonth()+(t.id==="pv"?-1:1),1);scr=true;render();return}
- if(t.id==="pg"){if(!$("#journalPage").hidden){closeJournal();setPage("table");return}setPage(pgN==="table"?"dash":"table");return}
- if(t.id==="ad"){if(pgN==="table")return openSheet(null);setPage(pgN==="dash"?"cal":"dash");return}
+  if(t.id==="ad"){if(pgN==="table")return openSheet(null);setPage(pgN==="dash"?"cal":"dash");return}
  if(d.dr){dashRange=d.dr;renderDash();return}
  if(d.dh){dashHabit=dashHabit===d.dh?null:d.dh;renderDash();return}
  if(t.id==="lg"){S.lang=S.lang==="ms"?"en":"ms";save();render();return}
