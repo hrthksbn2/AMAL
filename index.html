@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="backup-themes-settings-2">
+<meta name="habitrack-build" content="backup-themes-settings-3">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -554,17 +554,19 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
 
  function readThemes(){try{const v=JSON.parse(localStorage.getItem(THEME_LS)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
  function writeThemes(v){localStorage.setItem(THEME_LS,JSON.stringify(v))}
- function themeSnapshot(){return{ui:JSON.parse(JSON.stringify(S.ui||{})),categoryColors:(S.cats||[]).map(c=>({id:c.id,col:c.col}))}}
+ function themeSnapshot(){return{ui:JSON.parse(JSON.stringify(S.ui||{})),categoryColors:(S.cats||[]).map(c=>({id:c.id,col:c.col,subs:(c.subs||[]).map(x=>({id:x.id,s:x.s}))}))}}
+ function originalTheme(){return{id:"__original__",name:"Original",snapshot:{ui:{col:{},sz:{}},categoryColors:DEFCATS.map(c=>({id:c.id,col:c.col,subs:[]}))}}}
+ function allThemes(){const saved=readThemes(),original=saved.find(t=>t.id==="__original__")||originalTheme();return[original,...saved.filter(t=>t.id!=="__original__")]}
  function applyTheme(theme){
   if(!theme||!theme.snapshot)return;
   S.ui=JSON.parse(JSON.stringify(theme.snapshot.ui||{col:{},sz:{}}));
   const colors=theme.snapshot.categoryColors||[];
-  (S.cats||[]).forEach(c=>{const v=colors.find(x=>x.id===c.id);if(v)c.col=v.col});
+  (S.cats||[]).forEach(c=>{const v=colors.find(x=>x.id===c.id);if(v){c.col=v.col;if(v.subs)c.subs=(c.subs||[]).map(x=>{const sub=v.subs.find(y=>y.id===x.id);return sub?{...x,s:sub.s}:x})}});
   save();applyUI();render();renderSet();
  }
  function renderThemes(){
-  const themes=readThemes();
-  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Open</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button></div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
+  const themes=allThemes();
+  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes. Original is the app default appearance.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Open</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button></div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
  }
  function saveThemeAsNew(){
   const input=$("#themeName"),name=input.value.trim();if(!name){input.focus();return}
@@ -573,7 +575,7 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
   writeThemes(themes);input.value="";renderSet();
  }
  function overwriteTheme(id){
-  const themes=readThemes(),theme=themes.find(t=>t.id===id);if(!theme)return;
+  const themes=readThemes();let theme=themes.find(t=>t.id===id);if(!theme&&id==="__original__"){theme=originalTheme();themes.unshift(theme)}if(!theme)return;
   if(!confirm('Overwrite "'+theme.name+'" with the current appearance?'))return;
   theme.snapshot=themeSnapshot();theme.updatedAt=Date.now();writeThemes(themes);renderSet();
  }
@@ -827,7 +829,7 @@ document.addEventListener("click",e=>{
  if(d.sa){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=c.subs||[];const n={id:uid(),s:Math.max(20,100-20*(c.subs.length+1))};c.subs.push(n);sSub=n.id;save();render();subUI()}return}
  if(t.id==="sdl"){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=(c.subs||[]).filter(x=>x.id!==sSub);sSub=null;save();render();subUI()}return}
  if(d.tnew){saveThemeAsNew();return}
- if(d.tload){const theme=readThemes().find(x=>x.id===d.tload);if(theme){applyTheme(theme);alert("Theme opened.");}return}
+ if(d.tload){const theme=allThemes().find(x=>x.id===d.tload);if(theme){applyTheme(theme);alert("Theme opened.");}return}
  if(d.tover){overwriteTheme(d.tover);return}
  if(d.bu==="export"){exportBackup();return}
  if(d.bu==="import"){$("#backupFile").click();return}
