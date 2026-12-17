@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="swipe-right-yesterday-1">
+<meta name="habitrack-build" content="same-link-auto-update-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -776,7 +776,10 @@ render();
 if ("serviceWorker" in navigator) {
   const checkAppUpdate = async () => {
     try {
-      const response = await fetch("./", { cache: "no-store" });
+      const response = await fetch("./index.html?habitrack_check=" + Date.now(), {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" }
+      });
       if (!response.ok) return;
       const page = await response.text();
       const remoteBuild = page.match(/<meta name=["']habitrack-build["'] content=["']([^"']+)["']/i)?.[1];
@@ -789,6 +792,7 @@ if ("serviceWorker" in navigator) {
       .then(registration => {
         registration.update();
         window.addEventListener("pageshow", () => { registration.update(); checkAppUpdate(); });
+        window.setInterval(checkAppUpdate, 60000);
         document.addEventListener("visibilitychange", () => {
           if (!document.hidden) { registration.update(); checkAppUpdate(); }
         });
