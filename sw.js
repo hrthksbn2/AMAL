@@ -5,7 +5,11 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    await self.clients.claim();
+    const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    await Promise.all(clients.map(client => client.navigate(client.url).catch(() => null)));
+  })());
 });
 
 self.addEventListener("fetch", event => {
