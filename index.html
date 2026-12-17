@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="system-settings-hierarchy-1">
+<meta name="habitrack-build" content="add-hold-slide-menu-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -38,7 +38,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .lg{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1.5px solid var(--c-lg);color:var(--c-lg);border-radius:15px;background:none;font-size:var(--s-lg,8px);font-weight:800;cursor:pointer}
 .tw{overflow-x:auto;margin:18px -16px 0;-webkit-overflow-scrolling:touch}
- .org-trigger{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:14px 0 24px auto;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}.org-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hold-menu{position:fixed;z-index:30;display:flex;gap:8px;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translateX(-50%);width:min(280px,calc(100vw - 36px));padding:7px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px #0003;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold-choice{flex:1;min-width:0;height:68px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;transform:scale(.94);transition:transform .16s ease,background .16s ease,border-color .16s ease;will-change:transform}
+.hold-choice.active{transform:scale(1.08);background:var(--tv);border-color:var(--ink)}
+.hold-menu .hold-choice:not(.active){transform:scale(.88);opacity:.72}
 table{border-collapse:separate;border-spacing:0}
 th,td{padding:0;border-bottom:var(--ln) solid var(--tv);border-right:var(--ln) solid var(--tv)}
 thead th{height:36px;width:36px;min-width:36px;max-width:36px;font-weight:700;vertical-align:middle;line-height:1.15}
@@ -452,7 +455,7 @@ function render(){
  barUI();if(pgN==="dash"){$("#mt").textContent=l.dash;$("#yr").textContent=now.getDate()+" "+l.mo[now.getMonth()]+" "+now.getFullYear()}
  if(pgN==="dash")renderDash();else if(pgN==="cal")renderCal();
  const old=$("#tw"),sl=old?old.scrollLeft:0;
- if(!S.habits.length){$("#v").innerHTML=`<p class="none">${l.none}</p><button type="button" class="org-trigger" id="or" aria-label="${l.og}" title="${l.og}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;return}
+  if(!S.habits.length){$("#v").innerHTML=`<p class="none">${l.none}</p>`;return}
  let hd="",bd="",rw="",rs="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d);
   hd+=`<th scope="col" class="${[0,6].includes(new Date(y,m,d).getDay())?"we":""}${k===tk?" td":""}${d%7===0&&d<n?" wb":""}"><i>${l.wd[new Date(y,m,d).getDay()]}</i><b>${d}</b></th>`;rw+=tcell("w",k,d,y,m,tk);rs+=tcell("s",k,d,y,m,tk)}
@@ -470,7 +473,7 @@ function render(){
  const pencilIcon=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4z"/><path d="m14.8 5.7 3.5 3.5M4 21h16"/></svg>`;
  let pastJ="",editJ="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d),available=k<=tk,isToday=k===tk;const entry=S.journals[k],written=!!(entry&&((entry.title||"").trim()||(entry.text||"").trim()));pastJ+=`<td>${available?`<button type="button" class="jcell ${written?"written":"blank"}" data-journal="${k}" aria-label="${l.pastJournal}, ${d} ${l.mo[m]}">${bookIcon}</button>`:""}</td>`;editJ+=`<td>${available&&!isToday?`<button type="button" class="jcell" data-journal-edit="${k}" aria-label="${l.todayJournal}, ${d} ${l.mo[m]}">${pencilIcon}</button>`:""}</td>`}
- $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tmw}</span></th>${rw}</tr></thead>${bd}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tms}</span></th>${rs}</tr></tfoot></table></div><button type="button" class="org-trigger" id="or" aria-label="${l.og}" title="${l.og}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
+ $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tmw}</span></th>${rw}</tr></thead>${bd}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tms}</span></th>${rs}</tr></tfoot></table></div>`;
  const tw=$("#tw");
  if(scr){scr=false;tw.scrollLeft=(y===now.getFullYear()&&m===now.getMonth())?Math.max(0,(now.getDate()-3)*36):0}
  else tw.scrollLeft=sl}
@@ -821,8 +824,18 @@ function delHabit(){
 document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-edit]");if(!b)return;if(b.dataset.journalEdit){openJournal(b.dataset.journalEdit,true);return}openJournal(b.dataset.journal,false)});
 $("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
+let addHoldTimer=null,addHoldConsumed=false,holdMenu=null,holdChoice="add",holdPointer=null;
+ const closeHoldMenu=()=>{if(holdMenu){holdMenu.remove();holdMenu=null}holdPointer=null};
+ const updateHoldChoice=x=>{if(!holdMenu)return;const r=holdMenu.getBoundingClientRect(),mid=r.left+r.width/2;holdChoice=x<mid?"add":"organize";holdMenu.querySelectorAll(".hold-choice").forEach(b=>{const on=b.dataset.choice===holdChoice;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))})};
+ const showHoldMenu=()=>{addHoldConsumed=true;holdMenu=document.createElement("div");holdMenu.className="hold-menu";holdMenu.setAttribute("role","group");holdMenu.setAttribute("aria-label","Choose an action");holdMenu.innerHTML='<button type="button" class="hold-choice active" data-choice="add" aria-pressed="true">＋ Add Habit</button><button type="button" class="hold-choice" data-choice="organize" aria-pressed="false">☷ Organize Table</button>';document.body.appendChild(holdMenu);holdChoice="add"};
+ $("#ad").addEventListener("pointerdown",e=>{if(pgN!=="table"||e.button!==0)return;holdPointer=e.pointerId;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(showHoldMenu,320)},{passive:true});
+ document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu){e.preventDefault();updateHoldChoice(e.clientX)}},{passive:false});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu){const chosen=holdChoice;closeHoldMenu();if(chosen==="add")openSheet(null);else enterOrg()}holdPointer=null},{passive:true});
+ document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu()},{passive:true});
+ 
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
+  if(addHoldConsumed){addHoldConsumed=false;return}
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -853,7 +866,6 @@ document.addEventListener("click",e=>{
  if(t.id==="tsv")return saveTime();
  if(t.id==="tcl")return clearTime();
  if(t.id==="tcn"){$("#tsh").hidden=true;return}
- if(d.org||t.id==="or"){enterOrg();return}
  if(t.id==="osv")return saveOrg();
  if(t.id==="ocn")return cancelOrg();
  if(d.nc){$("#ncw").hidden=false;$("#nci").focus();return}
