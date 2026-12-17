@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-system-category-1">
+<meta name="habitrack-build" content="organize-button-below-table-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -38,6 +38,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .lg{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1.5px solid var(--c-lg);color:var(--c-lg);border-radius:15px;background:none;font-size:var(--s-lg,8px);font-weight:800;cursor:pointer}
 .tw{overflow-x:auto;margin:18px -16px 0;-webkit-overflow-scrolling:touch}
+ .org-trigger{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:14px 0 24px auto;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}.org-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 table{border-collapse:separate;border-spacing:0}
 th,td{padding:0;border-bottom:var(--ln) solid var(--tv);border-right:var(--ln) solid var(--tv)}
 thead th{height:36px;width:36px;min-width:36px;max-width:36px;font-weight:700;vertical-align:middle;line-height:1.15}
@@ -451,7 +452,7 @@ function render(){
  barUI();if(pgN==="dash"){$("#mt").textContent=l.dash;$("#yr").textContent=now.getDate()+" "+l.mo[now.getMonth()]+" "+now.getFullYear()}
  if(pgN==="dash")renderDash();else if(pgN==="cal")renderCal();
  const old=$("#tw"),sl=old?old.scrollLeft:0;
- if(!S.habits.length){$("#v").innerHTML=`<p class="none">${l.none}</p>`;return}
+ if(!S.habits.length){$("#v").innerHTML=`<p class="none">${l.none}</p><button type="button" class="org-trigger" id="or" aria-label="${l.og}" title="${l.og}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;return}
  let hd="",bd="",rw="",rs="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d);
   hd+=`<th scope="col" class="${[0,6].includes(new Date(y,m,d).getDay())?"we":""}${k===tk?" td":""}${d%7===0&&d<n?" wb":""}"><i>${l.wd[new Date(y,m,d).getDay()]}</i><b>${d}</b></th>`;rw+=tcell("w",k,d,y,m,tk);rs+=tcell("s",k,d,y,m,tk)}
@@ -469,7 +470,7 @@ function render(){
  const pencilIcon=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4z"/><path d="m14.8 5.7 3.5 3.5M4 21h16"/></svg>`;
  let pastJ="",editJ="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d),available=k<=tk,isToday=k===tk;const entry=S.journals[k],written=!!(entry&&((entry.title||"").trim()||(entry.text||"").trim()));pastJ+=`<td>${available?`<button type="button" class="jcell ${written?"written":"blank"}" data-journal="${k}" aria-label="${l.pastJournal}, ${d} ${l.mo[m]}">${bookIcon}</button>`:""}</td>`;editJ+=`<td>${available&&!isToday?`<button type="button" class="jcell" data-journal-edit="${k}" aria-label="${l.todayJournal}, ${d} ${l.mo[m]}">${pencilIcon}</button>`:""}</td>`}
- $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tmw}</span></th>${rw}</tr></thead>${bd}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tms}</span></th>${rs}</tr></tfoot></table></div>`;
+ $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tmw}</span></th>${rw}</tr></thead>${bd}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr><tr class="tzr"><th class="nm"><span class="tl">${l.tms}</span></th>${rs}</tr></tfoot></table></div><button type="button" class="org-trigger" id="or" aria-label="${l.og}" title="${l.og}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
  const tw=$("#tw");
  if(scr){scr=false;tw.scrollLeft=(y===now.getFullYear()&&m===now.getMonth())?Math.max(0,(now.getDate()-3)*36):0}
  else tw.scrollLeft=sl}
@@ -593,9 +594,9 @@ function renderSet(){
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=!!pg;
  let h="";
- if(!pg)h=`<div class="nl settings-grid"><button type="button" class="nr" data-go="themes"><span>Save Theme</span></button>${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("backup","Backup","")}${nav("system","System","")}</div>`;
+ if(!pg)h=`<div class="nl settings-grid"><button type="button" class="nr" data-go="themes"><span>Save Theme</span></button>${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("backup","Backup","")}</div>`;
  else if(pg==="themes")h=renderThemes();
- else if(pg==="system")h=`<p class="theme-note">System settings and reset options.</p><button type="button" class="btn ghost" data-org="1" style="width:100%;margin-top:12px">${l.og}</button>`;
+
  else if(pg==="backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
  else if(pg==="lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Malaysia"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
  else if(pg==="font")h=`<div class="nl">${FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`).join("")}</div>`;
@@ -851,7 +852,7 @@ document.addEventListener("click",e=>{
  if(t.id==="tsv")return saveTime();
  if(t.id==="tcl")return clearTime();
  if(t.id==="tcn"){$("#tsh").hidden=true;return}
- if(d.org){enterOrg();return}
+ if(d.org||t.id==="or"){enterOrg();return}
  if(t.id==="osv")return saveOrg();
  if(t.id==="ocn")return cancelOrg();
  if(d.nc){$("#ncw").hidden=false;$("#nci").focus();return}
