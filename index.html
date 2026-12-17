@@ -712,7 +712,7 @@ function delHabit(){
  for(const k in S.logs)S.logs[k]=S.logs[k].filter(i=>i!==ed);
  save();closeSheet();render()}
 
-document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-today]");if(!b)return;if(b.dataset.journalToday){openJournal(b.dataset.journalToday,true);return}const k=b.dataset.journal;if(k===key(new Date())){alert(L().pleaseWrite);return}if(S.journals[k]&&S.journals[k].text)openJournal(k,false)});
+document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-today]");if(!b)return;if(b.dataset.journalToday){openJournal(b.dataset.journalToday,true);return}const k=b.dataset.journal;if(k===key(new Date())){alert(L().pleaseWrite);return}openJournal(k,false)});
 $("#journalBack").addEventListener("click",closeJournal);$("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
