@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="radial-hold-menu-no-select-1">
+<meta name="habitrack-build" content="radial-hold-menu-four-actions-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -840,14 +840,15 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   addHoldConsumed=true;
   const r=$("#ad .add").getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;holdOrigin={x:ox,y:oy};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  holdTargets={add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-148,34,innerWidth-34),y:clamp(oy-22,38,innerHeight-38)}};
-  const icons={add:'<path d="M12 5v14M5 12h14"/>',organize:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>'};
-  ["add","organize"].forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",id==="add"?"Add Habit":"Organize Table");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
+  holdTargets={add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-25,38,innerHeight-38)},dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-185,38,innerHeight-38)},calendar:{x:clamp(ox-170,34,innerWidth-34),y:clamp(oy-120,38,innerHeight-38)}};
+  const icons={add:IC.add,organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal};
+  const labels={add:"Add Habit",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar"};
+  ["add","organize","dashboard","calendar"].forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
   requestAnimationFrame(()=>{Object.keys(holdTargets).forEach(id=>{const b=holdMenu.find(q=>q.dataset.choice===id),p=holdTargets[id];if(b){b.style.left=p.x+"px";b.style.top=p.y+"px"}});updateHoldMenu(x,y)});
  };
- $("#ad").addEventListener("pointerdown",e=>{if(pgN!=="table"||e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
+ $("#ad").addEventListener("pointerdown",e=>{if(e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
- document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="add")openSheet(null);else if(chosen==="organize")enterOrg()}holdPointer=null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="add")openSheet(null);else if(chosen==="organize")enterOrg();else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
