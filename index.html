@@ -41,7 +41,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #ad{touch-action:none;-webkit-user-select:none;user-select:none}
-.hold-orb{position:fixed;z-index:31;left:0;top:0;width:58px;height:58px;padding:0;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--c-ad);color:var(--on-ad,var(--bg));box-shadow:0 8px 24px #0003;opacity:0;transform:translate(-50%,-50%) scale(.12);transition:transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s ease;will-change:transform;touch-action:none;pointer-events:none}
+.hold-orb{position:fixed;z-index:31;left:0;top:0;width:58px;height:58px;padding:0;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--c-ad);color:var(--on-ad,var(--bg));box-shadow:0 8px 24px #0003;opacity:0;transform:translate(-50%,-50%) scale(.12);transition:left .22s cubic-bezier(.2,.8,.2,1),top .22s cubic-bezier(.2,.8,.2,1),transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s ease;will-change:left,top,transform;touch-action:none;pointer-events:none}
 .hold-orb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hold-orb.shown{opacity:1}
 .hold-orb.chosen{border-color:var(--ink);box-shadow:0 10px 30px #0004}
@@ -842,8 +842,8 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   holdTargets={add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-148,34,innerWidth-34),y:clamp(oy-22,38,innerHeight-38)}};
   const icons={add:'<path d="M12 5v14M5 12h14"/>',organize:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>'};
-  ["add","organize"].forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",id==="add"?"Add Habit":"Organize Table");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';const p=holdTargets[id];b.style.left=p.x+"px";b.style.top=p.y+"px";document.body.appendChild(b);holdMenu.push(b)});
-  updateHoldMenu(x,y);
+  ["add","organize"].forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",id==="add"?"Add Habit":"Organize Table");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
+  requestAnimationFrame(()=>{Object.keys(holdTargets).forEach(id=>{const b=holdMenu.find(q=>q.dataset.choice===id),p=holdTargets[id];if(b){b.style.left=p.x+"px";b.style.top=p.y+"px"}});updateHoldMenu(x,y)});
  };
  $("#ad").addEventListener("pointerdown",e=>{if(pgN!=="table"||e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
