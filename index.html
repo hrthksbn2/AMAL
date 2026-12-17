@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="backup-export-import-1">
+<meta name="habitrack-build" content="backup-themes-settings-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -261,7 +261,7 @@ html[data-hy=r] .hd{justify-content:flex-end}
 .sb small{font-size:7.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb b{font-size:13px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 .hl-settings.off{opacity:.35;filter:grayscale(1);pointer-events:none}
-.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.backup-actions .btn{font-size:12px;padding:12px 8px}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.backup-actions .btn{font-size:12px;padding:12px 8px}.nr:has(small){height:auto;min-height:56px;padding:9px 0;line-height:1.25}.nr small{display:block;font-size:10px!important;line-height:1.25;margin-top:3px;white-space:normal;color:var(--mute)}.theme-list{display:grid;gap:8px;margin-top:14px}.theme-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.theme-row .theme-name{font-size:14px;min-width:0;overflow-wrap:anywhere}.theme-row button{font-size:11px;padding:8px 9px}.theme-create{display:flex;gap:8px;margin:12px 0}.theme-create input{min-width:0;flex:1;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px}.theme-note{font-size:11px;line-height:1.4;color:var(--mute);margin:8px 0}
 .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 4px}
 .sb small{text-transform:none}
 .sb small:first-of-type{text-transform:uppercase}
@@ -355,7 +355,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ssT">
 <h2 id="ssT"></h2>
 <div id="sb"></div>
-<div class="backup-actions"><button type="button" class="btn ghost" data-bu="export">Export Backup (.json)</button><button type="button" class="btn ghost" data-bu="import">Import Backup (.json)</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+<div class="backup-actions" hidden><button type="button" class="btn ghost" data-bu="export">Export Backup (.json)</button><button type="button" class="btn ghost" data-bu="import">Import Backup (.json)</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 <button class="btn ghost" id="rs"></button>
 </div></div>
 <div id="journalPage" hidden><header class="jtop"><div class="jmeta"><div id="journalDate"></div><small id="journalTime"></small></div><div class="jactions"><button type="button" id="journalEdit" aria-label="Edit" hidden><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" id="journalSave" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button></div></header><input id="journalTitle" type="text" maxlength="100" aria-label="Journal title" placeholder="Title"><textarea id="journalText" aria-label="Journal entry" placeholder="Write your thoughts..."></textarea><div class="jsummary"><div><small id="journalWakeLabel">Wake up</small><b id="journalWakeValue">–</b></div><div><small id="journalSleepLabel">Sleep</small><b id="journalSleepValue">–</b></div></div><div class="jswipehint" id="journalSwipeHint">← Yesterday · SWIPE · Tomorrow →</div></div>
@@ -376,6 +376,8 @@ const key=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const LS="tabiat.v1";
+const THEME_LS="habitrack.themes.v1";
+let selectedThemeId=null;
 let S={habits:[],logs:{},journals:{},t:0,lang:"en"};
 try{const r=localStorage.getItem(LS);if(r)S=JSON.parse(r)}catch(e){}
 if(!S.journals)S.journals={};
@@ -549,15 +551,43 @@ function rowHTML(k){
  if(k==="tk")h+=`<div class="sz"><button class="mb" data-au="tk">${l.au}</button></div>`;
  return h+"</div>"}
 const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
+
+ function readThemes(){try{const v=JSON.parse(localStorage.getItem(THEME_LS)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+ function writeThemes(v){localStorage.setItem(THEME_LS,JSON.stringify(v))}
+ function themeSnapshot(){return{ui:JSON.parse(JSON.stringify(S.ui||{})),categoryColors:(S.cats||[]).map(c=>({id:c.id,col:c.col}))}}
+ function applyTheme(theme){
+  if(!theme||!theme.snapshot)return;
+  S.ui=JSON.parse(JSON.stringify(theme.snapshot.ui||{col:{},sz:{}}));
+  const colors=theme.snapshot.categoryColors||[];
+  (S.cats||[]).forEach(c=>{const v=colors.find(x=>x.id===c.id);if(v)c.col=v.col});
+  save();applyUI();render();renderSet();
+ }
+ function renderThemes(){
+  const themes=readThemes();
+  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Open</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button></div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
+ }
+ function saveThemeAsNew(){
+  const input=$("#themeName"),name=input.value.trim();if(!name){input.focus();return}
+  const themes=readThemes(),id=uid();
+  themes.push({id,name,snapshot:themeSnapshot(),updatedAt:Date.now()});
+  writeThemes(themes);input.value="";renderSet();
+ }
+ function overwriteTheme(id){
+  const themes=readThemes(),theme=themes.find(t=>t.id===id);if(!theme)return;
+  if(!confirm('Overwrite "'+theme.name+'" with the current appearance?'))return;
+  theme.snapshot=themeSnapshot();theme.updatedAt=Date.now();writeThemes(themes);renderSet();
+ }
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{}}),pg=setStack[setStack.length-1]||"";pkK=null;
-  const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=!!pg;
+  const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="backup";
  const cid=pg.startsWith("cat:")?pg.slice(4):"",cat=cid?S.cats.find(c=>c.id===cid):null,gi=pg.startsWith("col:")?pg.slice(4):"";
- const ttl=!pg?l.se:pg==="lang"?l.lg:pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:gi?l[gi]:cat?esc(cat.n):l.se;
+ const ttl=!pg?l.se:pg==="lang"?l.lg:pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:pg==="backup"?"Backup":pg==="themes"?"Save Themes":gi?l[gi]:cat?esc(cat.n):l.se;
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=!!pg;
  let h="";
- if(!pg)h=`<div class="nl">${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}<button class="nr act" data-org="1"><span>${l.og}</span><em>≡</em></button></div>`;
+ if(!pg)h=`<div class="nl">${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("themes","Save Themes","")}${nav("backup","Backup","")}<button class="nr act" data-org="1"><span>${l.og}</span><em>≡</em></button></div>`;
+ else if(pg==="themes")h=renderThemes();
+ else if(pg==="backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
  else if(pg==="lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Malaysia"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
  else if(pg==="font")h=`<div class="nl">${FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`).join("")}</div>`;
  else if(pg.startsWith("fontcat:")){const c=FONT_CATS.find(x=>x.id===pg.slice(8));h=c?`<p class="sub">${c.d}</p><div class="fs">${FONTS.map(f=>`<button data-fc="${c.id}:${f}" aria-pressed="${((u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans")===f}">${f}</button>`).join("")}</div>`:""}
@@ -781,7 +811,7 @@ document.querySelector("#v").addEventListener("click",e=>{const b=e.target.close
 $("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -796,6 +826,9 @@ document.addEventListener("click",e=>{
  if(d.sb!==undefined){sSub=d.sb||null;subUI();return}
  if(d.sa){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=c.subs||[];const n={id:uid(),s:Math.max(20,100-20*(c.subs.length+1))};c.subs.push(n);sSub=n.id;save();render();subUI()}return}
  if(t.id==="sdl"){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=(c.subs||[]).filter(x=>x.id!==sSub);sSub=null;save();render();subUI()}return}
+ if(d.tnew){saveThemeAsNew();return}
+ if(d.tload){const theme=readThemes().find(x=>x.id===d.tload);if(theme){applyTheme(theme);alert("Theme opened.");}return}
+ if(d.tover){overwriteTheme(d.tover);return}
  if(d.bu==="export"){exportBackup();return}
  if(d.bu==="import"){$("#backupFile").click();return}
  if(d.stat){cyc[d.stat]=(cyc[d.stat]||0)+1;renderStats();return}
