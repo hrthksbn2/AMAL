@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="journal-app-header-hidden-1">
+<meta name="habitrack-build" content="journal-header-no-back-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -348,7 +348,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div id="sb"></div>
 <button class="btn ghost" id="rs"></button>
 </div></div>
-<div id="journalPage" hidden><header class="jtop"><button type="button" id="journalBack" class="jback" aria-label="Back">← Back</button><span></span><button type="button" id="journalEdit" class="jsave" hidden></button><button type="button" id="journalSave" class="jsave"></button></header><div class="jmeta"><div id="journalDate"></div><small id="journalTime"></small></div><textarea id="journalText" aria-label="Journal entry" placeholder="Write your thoughts..."></textarea><div class="jsummary"><div><small id="journalWakeLabel">Wake up</small><b id="journalWakeValue">–</b></div><div><small id="journalSleepLabel">Sleep</small><b id="journalSleepValue">–</b></div></div><div class="jswipehint" id="journalSwipeHint">← Yesterday · SWIPE · Tomorrow →</div></div>
+<div id="journalPage" hidden><header class="jtop"><span></span><button type="button" id="journalEdit" class="jsave" hidden></button><button type="button" id="journalSave" class="jsave"></button></header><div class="jmeta"><div id="journalDate"></div><small id="journalTime"></small></div><textarea id="journalText" aria-label="Journal entry" placeholder="Write your thoughts..."></textarea><div class="jsummary"><div><small id="journalWakeLabel">Wake up</small><b id="journalWakeValue">–</b></div><div><small id="journalSleepLabel">Sleep</small><b id="journalSleepValue">–</b></div></div><div class="jswipehint" id="journalSwipeHint">← Yesterday · SWIPE · Tomorrow →</div></div>
 <div id="sh" hidden><div class="bk"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
 <h2 id="shT"></h2>
@@ -715,7 +715,7 @@ function delHabit(){
  save();closeSheet();render()}
 
 document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-edit]");if(!b)return;if(b.dataset.journalEdit){openJournal(b.dataset.journalEdit,true);return}const k=b.dataset.journal;if(k===key(new Date())){const entry=S.journals[k];if(!entry||!String(entry.text||"").trim()){alert(L().pleaseWrite);return}openJournal(k,false);return}openJournal(k,false)});
-$("#journalBack").addEventListener("click",closeJournal);$("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
+$("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],#sdl,#or,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
