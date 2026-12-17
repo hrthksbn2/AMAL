@@ -40,6 +40,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tw{overflow-x:auto;margin:18px -16px 0;-webkit-overflow-scrolling:touch}
 .hold-menu{position:fixed;z-index:30;display:flex;gap:8px;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translateX(-50%);width:min(280px,calc(100vw - 36px));padding:7px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px #0003;touch-action:none;user-select:none;-webkit-user-select:none}
 .hold-choice{flex:1;min-width:0;height:68px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;transform:scale(.94);transition:transform .16s ease,background .16s ease,border-color .16s ease;will-change:transform}
+.hold-menu{animation:hold-menu-in .18s ease-out both}
+.hold-choice{animation:hold-split-in .22s cubic-bezier(.2,.8,.2,1) both}
+.hold-choice:nth-child(2){animation-delay:.035s}
+@keyframes hold-menu-in{from{opacity:0;transform:translate(-50%,10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes hold-split-in{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(.94)}}
 .hold-choice.active{transform:scale(1.08);background:var(--tv);border-color:var(--ink)}
 .hold-menu .hold-choice:not(.active){transform:scale(.88);opacity:.72}
 table{border-collapse:separate;border-spacing:0}
