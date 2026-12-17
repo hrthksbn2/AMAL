@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="navigation-menu-settings-tiles-1">
+<meta name="habitrack-build" content="navigation-menu-three-actions-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -62,7 +62,7 @@ td{width:36px;min-width:36px;max-width:36px;height:36px}
 .btn{height:50px;padding:0 24px;border-radius:14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink)}
 .add{width:40px;height:40px;border-radius:50%;padding:0;background:var(--c-ad);color:var(--on-ad,var(--bg));display:grid;place-items:center;cursor:pointer}.add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--c-bar);border-top:var(--ln) solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:var(--c-bar);border-top:var(--ln) solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .cell{height:64px;border:0;background:none;display:grid;place-items:center;padding:0;cursor:pointer}
 .gear{width:26px;height:26px;fill:none;stroke:var(--c-st);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bk{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5)}
@@ -841,8 +841,8 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   const r=$("#ad .add").getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;holdOrigin={x:ox,y:oy};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const tableMode=pgN==="table";
-  const choices=tableMode?["add","organize","dashboard","calendar"]:["table","dashboard","calendar"];
-  holdTargets=tableMode?{add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-25,38,innerHeight-38)},dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-185,38,innerHeight-38)},calendar:{x:clamp(ox-170,34,innerWidth-34),y:clamp(oy-120,38,innerHeight-38)}}:{table:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-25,38,innerHeight-38)},dashboard:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-145,38,innerHeight-38)},calendar:{x:clamp(ox-155,34,innerWidth-34),y:clamp(oy-120,38,innerHeight-38)}};
+  const choices=tableMode?["dashboard","calendar","organize"]:["table","dashboard","calendar"];
+  holdTargets=tableMode?{dashboard:{x:clamp(ox-75,34,innerWidth-34),y:clamp(oy-170,38,innerHeight-38)},calendar:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-205,38,innerHeight-38)}}:{table:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},dashboard:{x:clamp(ox-75,34,innerWidth-34),y:clamp(oy-170,38,innerHeight-38)},calendar:{x:clamp(ox-165,34,innerWidth-34),y:clamp(oy-205,38,innerHeight-38)}};
   const icons={add:IC.add,organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl};
   const labels={add:"Add Habit",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table"};
   choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
@@ -850,7 +850,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  };
  $("#ad").addEventListener("pointerdown",e=>{if(e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
- document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="add")openSheet(null);else if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
