@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="table-menu-settings-home-return-1">
+<meta name="habitrack-build" content="home-icon-no-settings-radial-menu-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -149,9 +149,8 @@ th.nm button{box-shadow:inset 4px 0 0 var(--ck,transparent)}
 .ncw input{flex:1;min-width:0;height:44px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 18px;font-size:16px}
 .ncw .btn{width:auto;height:44px;padding:0 20px}
 .fs button[data-nc]{border-style:dashed}
-.bar{grid-template-columns:1fr 1fr 1fr}
-.bar .cell:first-child{grid-column:1;justify-items:start;padding-left:24px}
-.bar .cell:last-child{grid-column:2;justify-items:center;padding:0}
+.bar{grid-template-columns:1fr}
+.bar .cell{grid-column:1;justify-items:center;padding:0}
 .dots{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .dot{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);padding:0;cursor:pointer;background:var(--bg)}
 .dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
@@ -214,7 +213,7 @@ th.nm{z-index:3}
 .nr em{display:inline-flex;align-items:center;gap:8px}
 .nr.lr::after{content:""}
 .nr.lr[aria-pressed=true]::after{content:"\2713";font-size:18px;color:var(--ink)}
-.bar{grid-template-columns:1fr 1fr 1fr}
+.bar{grid-template-columns:1fr}
 .stk{z-index:8}
 .nr.act::after{content:""}
 .obar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--c-bar);border-top:var(--ln) solid var(--th);color:var(--c-st)}
@@ -348,7 +347,6 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 </main>
 <nav class="bar" aria-label="Dashboard">
 
-<button class="cell" id="st"><svg class="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
 <button class="cell" id="ad"><span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
 
 </nav>
@@ -452,7 +450,6 @@ function render(){
  applyUI();renderStats();
  const l=L(),y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),tk=key(new Date()),now=new Date();
  document.documentElement.lang=S.lang==="ms"?"ms":"en";
- $("#st").setAttribute("aria-label",l.se);
  $("#mt").textContent=l.mo[m];$("#yr").textContent=y;
  $("#pv").setAttribute("aria-label",l.prev);$("#nx").setAttribute("aria-label",l.next);
  barUI();if(pgN==="dash"){$("#mt").textContent=l.dash;$("#yr").textContent=now.getDate()+" "+l.mo[now.getMonth()]+" "+now.getFullYear()}
@@ -634,7 +631,7 @@ function clearTime(){
  if(S.tm[tsK]){delete S.tm[tsK][tsW];if(!S.tm[tsK].w&&!S.tm[tsK].s)delete S.tm[tsK]}
  save();$("#tsh").hidden=true;render()}
 let pgN="table",dashRange="30d",dashHabit=null;
-const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',tbl:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
+const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',tbl:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
 function barUI(){const l=L();document.documentElement.dataset.pg=pgN;
  
  $("#ad .add svg").innerHTML=pgN==="table"?IC.add:IC.tbl;$("#ad").setAttribute("aria-label",pgN==="table"?l.add:"Table");}
@@ -842,7 +839,8 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const tableMode=pgN==="table";
   const choices=tableMode?["settings","organize","dashboard","calendar"]:["table","dashboard","calendar"];
-  holdTargets=tableMode?{settings:{x:clamp(ox-126,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-42,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},dashboard:{x:clamp(ox+42,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},calendar:{x:clamp(ox+126,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)}}:{table:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-92,38,innerHeight-38)},dashboard:{x:clamp(ox,34,innerWidth-34),y:clamp(oy-145,38,innerHeight-38)},calendar:{x:clamp(ox+78,34,innerWidth-34),y:clamp(oy-92,38,innerHeight-38)}};
+  const ring=(ids,r)=>{const cy=oy-55,angles=ids.length===4?[-90,0,90,180]:[-90,30,150];const out={};ids.forEach((id,i)=>{const a=angles[i]*Math.PI/180;out[id]={x:clamp(ox+Math.cos(a)*r,38,innerWidth-38),y:clamp(cy+Math.sin(a)*r,38,innerHeight-100)}});return out};
+  holdTargets=tableMode?ring(choices,112):ring(choices,96);
   const icons={add:IC.add,settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl};
   const labels={add:"Add Habit",settings:"Settings",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table"};
   choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
@@ -854,7 +852,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -899,7 +897,6 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  if(d.ps){if(!clipC)return;if(catOf(d.ps)){catOf(d.ps).col=clipC;render()}else S.ui.col[d.ps]=clipC;$("#r-"+d.ps+" .swb").style.background=clipC;if(pkK===d.ps){[H,Sv,V]=x2h(clipC);pkUI()}applyUI();save();return}
  if(d.fc){const q=d.fc.split(":"),id=q.shift(),font=q.join(":");S.ui.fonts=S.ui.fonts||{};S.ui.fonts[id]=font;applyUI();save();renderSet();return}
  if(d.f){S.ui.font=d.f;applyUI();save();document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===d.f));return}
- if(t.id==="st"){setStack=[];renderSet();$("#ss").hidden=false;return}
  if(t.id==="rs"){S.ui={col:{},sz:{}};applyUI();save();renderSet();return}
  if(t.id==="pv"||t.id==="nx"){cur=new Date(cur.getFullYear(),cur.getMonth()+(t.id==="pv"?-1:1),1);scr=true;render();return}
   if(t.id==="ad"){if(pgN==="table")return openSheet(null);setPage("table");return}
