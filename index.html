@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="add-hold-slide-menu-1">
+<meta name="habitrack-build" content="radial-hold-menu-no-select-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -38,15 +38,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .lg{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1.5px solid var(--c-lg);color:var(--c-lg);border-radius:15px;background:none;font-size:var(--s-lg,8px);font-weight:800;cursor:pointer}
 .tw{overflow-x:auto;margin:18px -16px 0;-webkit-overflow-scrolling:touch}
-.hold-menu{position:fixed;z-index:30;display:flex;gap:8px;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translateX(-50%);width:min(280px,calc(100vw - 36px));padding:7px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 12px 36px #0003;touch-action:none;user-select:none;-webkit-user-select:none}
-.hold-choice{flex:1;min-width:0;height:68px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;transform:scale(.94);transition:transform .16s ease,background .16s ease,border-color .16s ease;will-change:transform}
-.hold-menu{animation:hold-menu-in .18s ease-out both}
-.hold-choice{animation:hold-split-in .22s cubic-bezier(.2,.8,.2,1) both}
-.hold-choice:nth-child(2){animation-delay:.035s}
-@keyframes hold-menu-in{from{opacity:0;transform:translate(-50%,10px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-@keyframes hold-split-in{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(.94)}}
-.hold-choice.active{transform:scale(1.08);background:var(--tv);border-color:var(--ink)}
-.hold-menu .hold-choice:not(.active){transform:scale(.88);opacity:.72}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#ad{touch-action:none;-webkit-user-select:none;user-select:none}
+.hold-orb{position:fixed;z-index:31;left:0;top:0;width:58px;height:58px;padding:0;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--c-ad);color:var(--on-ad,var(--bg));box-shadow:0 8px 24px #0003;opacity:0;transform:translate(-50%,-50%) scale(.12);transition:transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s ease;will-change:transform;touch-action:none;pointer-events:none}
+.hold-orb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hold-orb.shown{opacity:1}
+.hold-orb.chosen{border-color:var(--ink);box-shadow:0 10px 30px #0004}
 table{border-collapse:separate;border-spacing:0}
 th,td{padding:0;border-bottom:var(--ln) solid var(--tv);border-right:var(--ln) solid var(--tv)}
 thead th{height:36px;width:36px;min-width:36px;max-width:36px;font-weight:700;vertical-align:middle;line-height:1.15}
@@ -829,16 +827,29 @@ function delHabit(){
 document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-edit]");if(!b)return;if(b.dataset.journalEdit){openJournal(b.dataset.journalEdit,true);return}openJournal(b.dataset.journal,false)});
 $("#journalEdit").addEventListener("click",editJournal);$("#journalSave").addEventListener("click",saveJournal);
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
-let addHoldTimer=null,addHoldConsumed=false,holdMenu=null,holdChoice="add",holdPointer=null;
- const closeHoldMenu=()=>{if(holdMenu){holdMenu.remove();holdMenu=null}holdPointer=null};
- const updateHoldChoice=x=>{if(!holdMenu)return;const r=holdMenu.getBoundingClientRect(),mid=r.left+r.width/2;holdChoice=x<mid?"add":"organize";holdMenu.querySelectorAll(".hold-choice").forEach(b=>{const on=b.dataset.choice===holdChoice;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))})};
- const showHoldMenu=()=>{addHoldConsumed=true;holdMenu=document.createElement("div");holdMenu.className="hold-menu";holdMenu.setAttribute("role","group");holdMenu.setAttribute("aria-label","Choose an action");holdMenu.innerHTML='<button type="button" class="hold-choice active" data-choice="add" aria-pressed="true">＋ Add Habit</button><button type="button" class="hold-choice" data-choice="organize" aria-pressed="false">☷ Organize Table</button>';document.body.appendChild(holdMenu);holdChoice="add"};
- $("#ad").addEventListener("pointerdown",e=>{if(pgN!=="table"||e.button!==0)return;holdPointer=e.pointerId;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(showHoldMenu,320)},{passive:true});
- document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu){e.preventDefault();updateHoldChoice(e.clientX)}},{passive:false});
- document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu){const chosen=holdChoice;closeHoldMenu();if(chosen==="add")openSheet(null);else enterOrg()}holdPointer=null},{passive:true});
- document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu()},{passive:true});
- 
-document.addEventListener("click",e=>{
+let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOrigin=null,holdTargets={},holdMoved=false;
+ const closeHoldMenu=()=>{holdMenu.forEach(b=>b.remove());holdMenu=[];holdTargets={};holdOrigin=null;holdMoved=false};
+ const updateHoldMenu=(x,y)=>{
+  if(!holdMenu.length)return;
+  let nearest=null,best=Infinity;
+  Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(x-p.x,y-p.y);if(d<best){best=d;nearest=id}});
+  if(Math.hypot(x-holdOrigin.x,y-holdOrigin.y)>22)holdMoved=true;
+  holdMenu.forEach(b=>{const id=b.dataset.choice,p=holdTargets[id],d=Math.hypot(x-p.x,y-p.y),scale=Math.max(.78,Math.min(1.5,.78+(1-d/170)*.72));b.style.transform="translate(-50%,-50%) scale("+scale.toFixed(3)+")";b.classList.toggle("chosen",id===nearest)});
+ };
+ const showHoldMenu=(x,y)=>{
+  addHoldConsumed=true;
+  const r=$("#ad .add").getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;holdOrigin={x:ox,y:oy};
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  holdTargets={add:{x:clamp(ox-78,34,innerWidth-34),y:clamp(oy-105,38,innerHeight-38)},organize:{x:clamp(ox-148,34,innerWidth-34),y:clamp(oy-22,38,innerHeight-38)}};
+  const icons={add:'<path d="M12 5v14M5 12h14"/>',organize:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>'};
+  ["add","organize"].forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",id==="add"?"Add Habit":"Organize Table");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';const p=holdTargets[id];b.style.left=p.x+"px";b.style.top=p.y+"px";document.body.appendChild(b);holdMenu.push(b)});
+  updateHoldMenu(x,y);
+ };
+ $("#ad").addEventListener("pointerdown",e=>{if(pgN!=="table"||e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
+ document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="add")openSheet(null);else if(chosen==="organize")enterOrg()}holdPointer=null},{passive:true});
+ document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
+ document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
  const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],#pg,[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#st,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
