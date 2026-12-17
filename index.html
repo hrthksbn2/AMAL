@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="popup-spring-colors-journal-home-1">
+<meta name="habitrack-build" content="popup-spring-colors-journal-home-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -636,7 +636,7 @@ let pgN="table",dashRange="30d",dashHabit=null;
 const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',tbl:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
 function barUI(){const l=L();document.documentElement.dataset.pg=pgN;
  
- $("#ad .add svg").innerHTML=pgN==="table"?IC.add:IC.tbl;$("#ad").setAttribute("aria-label",pgN==="table"?l.add:"Table");}
+ const journalOpen=!$("#journalPage").hidden;$("#ad .add svg").innerHTML=journalOpen?IC.tbl:(pgN==="table"?IC.add:IC.tbl);$("#ad").setAttribute("aria-label",journalOpen?"Table":(pgN==="table"?l.add:"Table"));}
 function setPage(n){pgN=n;$("#v").hidden=n!=="table";$("#dash").hidden=n!=="dash";$("#cal").hidden=n!=="cal";applyPinchPolicy();scrollTo(0,0);render()}
 const dayPct=(k,ids)=>{if(!ids.length)return 0;const st=new Set(ids);let n=0;for(const id of (S.logs[k]||[]))if(st.has(id))n++;return n/ids.length};
 const hPct=(h,p)=>{const ks=rng(p);let n=0;for(const k of ks)if((S.logs[k]||[]).includes(h.id))n++;return ks.length?Math.round(100*n/ks.length):0};
