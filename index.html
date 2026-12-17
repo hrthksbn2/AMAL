@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="page-pinch-off-journal-icon-color-fix-1">
+<meta name="habitrack-build" content="ios-pinch-gesture-block-dash-calendar-journal-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -697,6 +697,12 @@ $("#v").addEventListener("pointerdown",e=>{
  const tm=setTimeout(()=>{off();beginDrag(tr,isCh,x0,y0)},230);
  addEventListener("pointermove",chk);addEventListener("pointerup",off);addEventListener("pointercancel",off)});
 document.addEventListener("touchmove",ev=>{if(dragging)ev.preventDefault()},{passive:false});
+// Block iOS Safari pinch gestures only on Dashboard, Calendar and Journal; keep one-finger scrolling.
+const noPinchZone = "#dash,#cal,#journalPage";
+const blockSafariPinch = ev => { if (ev.target && ev.target.closest && ev.target.closest(noPinchZone)) ev.preventDefault(); };
+document.addEventListener("gesturestart", blockSafariPinch, {passive:false});
+document.addEventListener("gesturechange", blockSafariPinch, {passive:false});
+document.addEventListener("touchmove", ev => { if (ev.touches && ev.touches.length > 1 && ev.target && ev.target.closest && ev.target.closest(noPinchZone)) ev.preventDefault(); }, {passive:false});
 $("#ssl").addEventListener("input",e=>{const c=S.cats.find(x=>x.id===sCat),s=c&&(c.subs||[]).find(x=>x.id===sSub);if(!s)return;s.s=+e.target.value;$("#sso").textContent=s.s+"%";save();render();const p=$("#sp [aria-pressed=true]");if(p)p.style.background=mixc(c.col,s.s)});
 function openSheet(id){
  const l=L(),h=S.habits.find(x=>x.id===id);
