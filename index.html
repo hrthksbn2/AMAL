@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-system-reset-2">
+<meta name="habitrack-build" content="system-settings-hierarchy-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -588,18 +588,18 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{}}),pg=setStack[setStack.length-1]||"";pkK=null;
-  const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="backup";
+const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="system:backup";
  const cid=pg.startsWith("cat:")?pg.slice(4):"",cat=cid?S.cats.find(c=>c.id===cid):null,gi=pg.startsWith("col:")?pg.slice(4):"";
- const ttl=!pg?l.se:pg==="lang"?l.lg:pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:pg==="backup"?"Backup":pg==="themes"?"Save Themes":pg==="system"?"System":gi?l[gi]:cat?esc(cat.n):l.se;
+  const ttl=!pg?l.se:pg==="system"?"System":pg==="system:lang"?l.lg:pg==="system:backup"?"Backup Files":pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:pg==="themes"?"Save Themes":gi?l[gi]:cat?esc(cat.n):l.se;
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=pg!=="system";
  let h="";
- if(!pg)h=`<div class="nl settings-grid"><button type="button" class="nr" data-go="themes"><span>Save Theme</span></button>${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("backup","Backup","")}${nav("system","System","")}</div>`;
+  if(!pg)h=`<div class="nl settings-grid"><button type="button" class="nr" data-go="themes"><span>Save Theme</span></button>${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("system","System","")}</div>`;
  else if(pg==="themes")h=renderThemes();
 
- else if(pg==="system")h='<p class="theme-note">System settings.</p>';
-  else if(pg==="backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
- else if(pg==="lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Malaysia"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
+  else if(pg==="system")h=`<div class="nl">${nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Melayu":"English"))}${nav("system:backup","Backup Files","")}</div>`;
+  else if(pg==="system:backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
+  else if(pg==="system:lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
  else if(pg==="font")h=`<div class="nl">${FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`).join("")}</div>`;
  else if(pg.startsWith("fontcat:")){const c=FONT_CATS.find(x=>x.id===pg.slice(8));h=c?`<p class="sub">${c.d}</p><div class="fs">${FONTS.map(f=>`<button data-fc="${c.id}:${f}" aria-pressed="${((u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans")===f}">${f}</button>`).join("")}</div>`:""}
  else if(pg==="col")h=`<div class="nl">${GROUPS.map(([g,ks])=>nav("col:"+g,l[g],ks.length)).join("")}</div>`;
