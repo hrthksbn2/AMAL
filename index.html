@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="home-icon-no-settings-radial-menu-2">
+<meta name="habitrack-build" content="crown-menu-focus-scale-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -41,7 +41,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #ad{touch-action:none;-webkit-user-select:none;user-select:none}
-.hold-orb{position:fixed;z-index:31;left:0;top:0;width:58px;height:58px;padding:0;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--c-ad);color:var(--on-ad,var(--bg));box-shadow:0 8px 24px #0003;opacity:0;transform:translate(-50%,-50%) scale(.12);transition:left .22s cubic-bezier(.2,.8,.2,1),top .22s cubic-bezier(.2,.8,.2,1),transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s ease;will-change:left,top,transform;touch-action:none;pointer-events:none}
+.hold-orb{position:fixed;z-index:31;left:0;top:0;width:58px;height:58px;padding:0;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--c-ad);color:var(--on-ad,var(--bg));box-shadow:0 8px 24px #0003;opacity:0;transform:translate(-50%,-50%) scale(.12);transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1),transform .2s cubic-bezier(.2,.8,.2,1),opacity .14s ease;will-change:left,top,transform;touch-action:none;pointer-events:none}
 .hold-orb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hold-orb.shown{opacity:1}
 .hold-orb.chosen{border-color:var(--ink);box-shadow:0 10px 30px #0004}
@@ -831,7 +831,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   let nearest=null,best=Infinity;
   Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(x-p.x,y-p.y);if(d<best){best=d;nearest=id}});
   if(Math.hypot(x-holdOrigin.x,y-holdOrigin.y)>22)holdMoved=true;
-  holdMenu.forEach(b=>{const id=b.dataset.choice,p=holdTargets[id],d=Math.hypot(x-p.x,y-p.y),scale=Math.max(.78,Math.min(1.5,.78+(1-d/170)*.72));b.style.transform="translate(-50%,-50%) scale("+scale.toFixed(3)+")";b.classList.toggle("chosen",id===nearest)});
+  holdMenu.forEach(b=>{const id=b.dataset.choice,scale=id===nearest?2.05:.42;b.style.transform="translate(-50%,-50%) scale("+scale+")";b.classList.toggle("chosen",id===nearest)});
  };
  const showHoldMenu=(x,y)=>{
   addHoldConsumed=true;
@@ -839,8 +839,8 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const tableMode=pgN==="table";
   const choices=tableMode?["settings","organize","dashboard","calendar"]:["table","dashboard","calendar"];
-  const ring=(ids,r)=>{const cy=oy-55,angles=ids.length===4?[-90,0,90,180]:[-90,30,150];const out={};ids.forEach((id,i)=>{const a=angles[i]*Math.PI/180;out[id]={x:clamp(ox+Math.cos(a)*r,38,innerWidth-38),y:clamp(cy+Math.sin(a)*r,38,innerHeight-100)}});return out};
-  holdTargets=tableMode?ring(choices,112):ring(choices,96);
+  const crown=(ids)=>{const offsets=ids.length===4?[[-108,-58],[-54,-102],[54,-102],[108,-58]]:[[-88,-62],[0,-112],[88,-62]];const out={};ids.forEach((id,i)=>{const [dx,dy]=offsets[i];out[id]={x:clamp(ox+dx,34,innerWidth-34),y:clamp(oy+dy,34,innerHeight-34)}});return out};
+  holdTargets=crown(choices);
   const icons={add:IC.add,settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl};
   const labels={add:"Add Habit",settings:"Settings",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table"};
   choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
