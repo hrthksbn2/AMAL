@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="crown-menu-focus-scale-1">
+<meta name="habitrack-build" content="crown-journal-neighbor-scale-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -828,27 +828,29 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  const closeHoldMenu=()=>{holdMenu.forEach(b=>b.remove());holdMenu=[];holdTargets={};holdOrigin=null;holdMoved=false};
  const updateHoldMenu=(x,y)=>{
   if(!holdMenu.length)return;
+  if(Math.hypot(x-holdOrigin.x,y-holdOrigin.y)>22)holdMoved=true;
+  if(!holdMoved){holdMenu.forEach(b=>{b.style.transform="translate(-50%,-50%) scale(1)";b.classList.remove("chosen")});return}
   let nearest=null,best=Infinity;
   Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(x-p.x,y-p.y);if(d<best){best=d;nearest=id}});
-  if(Math.hypot(x-holdOrigin.x,y-holdOrigin.y)>22)holdMoved=true;
-  holdMenu.forEach(b=>{const id=b.dataset.choice,scale=id===nearest?2.05:.42;b.style.transform="translate(-50%,-50%) scale("+scale+")";b.classList.toggle("chosen",id===nearest)});
+  const order=holdMenu.map(b=>b.dataset.choice),center=order.indexOf(nearest);
+  holdMenu.forEach(b=>{const id=b.dataset.choice,dist=Math.abs(order.indexOf(id)-center),scale=dist===0?1.5:dist===1?.8:.5;b.style.transform="translate(-50%,-50%) scale("+scale+")";b.classList.toggle("chosen",id===nearest)});
  };
  const showHoldMenu=(x,y)=>{
   addHoldConsumed=true;
   const r=$("#ad .add").getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;holdOrigin={x:ox,y:oy};
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const tableMode=pgN==="table";
-  const choices=tableMode?["settings","organize","dashboard","calendar"]:["table","dashboard","calendar"];
-  const crown=(ids)=>{const offsets=ids.length===4?[[-108,-58],[-54,-102],[54,-102],[108,-58]]:[[-88,-62],[0,-112],[88,-62]];const out={};ids.forEach((id,i)=>{const [dx,dy]=offsets[i];out[id]={x:clamp(ox+dx,34,innerWidth-34),y:clamp(oy+dy,34,innerHeight-34)}});return out};
+  const choices=tableMode?["settings","organize","journal","dashboard","calendar"]:["table","journal","dashboard","calendar"];
+  const crown=(ids)=>{const offsets=ids.length===5?[[-132,-48],[-66,-100],[0,-124],[66,-100],[132,-48]]:[[-112,-58],[-42,-108],[42,-108],[112,-58]];const out={};ids.forEach((id,i)=>{const [dx,dy]=offsets[i];out[id]={x:clamp(ox+dx,34,innerWidth-34),y:clamp(oy+dy,34,innerHeight-34)}});return out};
   holdTargets=crown(choices);
-  const icons={add:IC.add,settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl};
-  const labels={add:"Add Habit",settings:"Settings",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table"};
+  const icons={add:IC.add,settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl,journal:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h7"/><path d="m14.5 4.5 4 4-7.8 7.8-3.2.8.8-3.2z"/>'};
+  const labels={add:"Add Habit",settings:"Settings",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table",journal:"Add Journal Today"};
   choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
   requestAnimationFrame(()=>{Object.keys(holdTargets).forEach(id=>{const b=holdMenu.find(q=>q.dataset.choice===id),p=holdTargets[id];if(b){b.style.left=p.x+"px";b.style.top=p.y+"px"}});updateHoldMenu(x,y)});
  };
  $("#ad").addEventListener("pointerdown",e=>{if(e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
- document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="settings"&&pgN==="table"){setStack=[];renderSet();$("#ss").hidden=false}else if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="settings"&&pgN==="table"){setStack=[];renderSet();$("#ss").hidden=false}else if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="journal")openJournal(key(new Date()),true);else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
