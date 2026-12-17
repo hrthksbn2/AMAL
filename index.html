@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="backup-themes-settings-5">
+<meta name="habitrack-build" content="settings-square-grid-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -227,6 +227,12 @@ th.dg{z-index:7}
 .org td.dg,.org th.dg{background:color-mix(in srgb,var(--ink) 10%,var(--bg))!important}
 .sz .sl{font-size:12px;min-width:68px;color:var(--mute)}
 .nl{margin-top:14px;border-top:1px solid var(--ink)}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:0;margin-top:8px}
+.settings-grid .nr{position:relative;box-sizing:border-box;display:flex;align-items:flex-end;min-width:0;min-height:112px;height:auto;aspect-ratio:1/0.88;padding:14px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:14px;line-height:1.25;white-space:normal}
+.settings-grid .nr span{flex:1;min-width:0;overflow-wrap:anywhere}
+.settings-grid .nr em{font-size:11px;max-width:42%;overflow-wrap:anywhere;text-align:right}
+.settings-grid .nr::after{position:absolute;right:10px;top:8px;font-size:20px}
+.settings-grid .nr.act{border-style:dashed}
 .nr{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0;background:none;border:0;border-bottom:1px solid var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer;color:inherit}
 .nr span{flex:1;min-width:0}
 .nr em{font-style:normal;color:var(--mute);font-size:14px}
@@ -587,7 +593,7 @@ function renderSet(){
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=!!pg;
  let h="";
- if(!pg)h=`<button type="button" class="btn" data-go="themes" style="width:100%;margin:0 0 14px">Save Theme</button><div class="nl">${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("backup","Backup","")}<button class="nr act" data-org="1"><span>${l.og}</span><em>≡</em></button></div>`;
+ if(!pg)h=`<div class="nl settings-grid"><button type="button" class="nr" data-go="themes"><span>Save Theme</span></button>${nav("lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Malaysia":"English"))}${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("backup","Backup","")}<button class="nr act" data-org="1"><span>${l.og}</span><em>≡</em></button></div>`;
  else if(pg==="themes")h=renderThemes();
  else if(pg==="backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
  else if(pg==="lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Malaysia"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
