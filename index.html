@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="major-settings-access-hold-open-fast-1">
+<meta name="habitrack-build" content="save-themes-delete-confirm-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -369,6 +369,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div class="backup-actions" hidden><button type="button" class="btn ghost" data-bu="export">Export Backup (.json)</button><button type="button" class="btn ghost" data-bu="import">Import Backup (.json)</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 <button class="btn ghost" id="rs"></button>
 </div></div>
+<div id="themeDeletePrompt" hidden><div class="bk"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="themeDeleteTitle"><h2 id="themeDeleteTitle">Sure?</h2><div class="acts"><button type="button" class="btn" id="themeDeleteYes">YES</button><button type="button" class="btn ghost" id="themeDeleteNo">NO</button></div></div></div>
 <div id="journalPage" hidden><header class="jtop"><div class="jmeta"><div id="journalDate"></div><small id="journalTime"></small></div><div class="jactions"><button type="button" id="journalEdit" aria-label="Edit" hidden><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></div></header><input id="journalTitle" type="text" maxlength="100" aria-label="Journal title" placeholder="Title"><textarea id="journalText" aria-label="Journal entry" placeholder="Write your thoughts..."></textarea><div class="jsummary"><div><small id="journalWakeLabel">Wake up</small><b id="journalWakeValue">–</b></div><div><small id="journalSleepLabel">Sleep</small><b id="journalSleepValue">–</b></div></div><div class="jswipehint" id="journalSwipeHint">← Yesterday · SWIPE · Tomorrow →</div></div>
 <div id="journalPrompt" hidden><div class="bk"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="journalPromptTitle"><h2 id="journalPromptTitle"></h2><div class="acts"><button type="button" class="btn" id="journalSaveYes"></button><button type="button" class="btn ghost" id="journalSaveNo"></button></div></div></div>
 <div id="sh" hidden><div class="bk"></div>
@@ -581,7 +582,7 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
  function renderThemes(){
   const themes=allThemes();
-  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes. Original is the app default appearance.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Open</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button></div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
+  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes. Original is the app default appearance.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Open</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button>'+(t.id==="__original__"?'':'<button type="button" class="btn ghost" data-tdelete="'+esc(t.id)+'">Delete</button>')+'</div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
  }
  function saveThemeAsNew(){
   const input=$("#themeName"),name=input.value.trim();if(!name){input.focus();return}
@@ -829,7 +830,11 @@ function delHabit(){
 
 document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-edit]");if(!b)return;if(b.dataset.journalEdit){openJournal(b.dataset.journalEdit,true);return}openJournal(b.dataset.journal,false)});
 $("#settingsOpen").addEventListener("click",()=>{setStack=[];renderSet();$("#ss").hidden=false});
-$("#journalEdit").addEventListener("click",editJournal);$("#journalSaveYes").addEventListener("click",saveJournal);$("#journalSaveNo").addEventListener("click",()=>{closeJournal();render()});
+let pendingThemeDelete=null;
+ $("#themeDeleteYes").addEventListener("click",()=>{if(!pendingThemeDelete)return;const themes=readThemes().filter(t=>t.id!==pendingThemeDelete);writeThemes(themes);pendingThemeDelete=null;$("#themeDeletePrompt").hidden=true;renderSet()});
+ $("#themeDeleteNo").addEventListener("click",()=>{pendingThemeDelete=null;$("#themeDeletePrompt").hidden=true});
+ $("#themeDeletePrompt .bk").addEventListener("click",()=>{pendingThemeDelete=null;$("#themeDeletePrompt").hidden=true});
+ $("#journalEdit").addEventListener("click",editJournal);$("#journalSaveYes").addEventListener("click",saveJournal);$("#journalSaveNo").addEventListener("click",()=>{closeJournal();render()});
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
 let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOrigin=null,holdTargets={},holdMoved=false;
  const closeHoldMenu=()=>{holdMenu.forEach(b=>b.remove());holdMenu=[];holdTargets={};holdOrigin=null;holdMoved=false};
@@ -861,7 +866,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tdelete],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -876,6 +881,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  if(d.sb!==undefined){sSub=d.sb||null;subUI();return}
  if(d.sa){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=c.subs||[];const n={id:uid(),s:Math.max(20,100-20*(c.subs.length+1))};c.subs.push(n);sSub=n.id;save();render();subUI()}return}
  if(t.id==="sdl"){const c=S.cats.find(x=>x.id===sCat);if(c){c.subs=(c.subs||[]).filter(x=>x.id!==sSub);sSub=null;save();render();subUI()}return}
+ if(d.tdelete){pendingThemeDelete=d.tdelete;$("#themeDeletePrompt").hidden=false;return}
  if(d.tnew){saveThemeAsNew();return}
  if(d.tload){const theme=allThemes().find(x=>x.id===d.tload);if(theme){applyTheme(theme);alert("Theme opened.");}return}
  if(d.tover){overwriteTheme(d.tover);return}
