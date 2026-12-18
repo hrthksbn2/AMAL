@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="all-text-font-controls-9">
+<meta name="habitrack-build" content="color-picker-four-bars-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -80,8 +80,7 @@ td{width:36px;min-width:36px;max-width:36px;height:36px}
 .sz{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:13px;color:var(--mute)}
 .sz input{flex:1;accent-color:var(--ink)}
 .sz output{min-width:42px;text-align:right}
-.pad{position:relative;height:150px;border-radius:12px;margin-top:12px;touch-action:none}
-.hue{position:relative;height:26px;border-radius:13px;margin-top:12px;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.pk-label{font-size:11px;font-weight:600;margin:10px 0 4px;opacity:.7}.pk-cc{display:flex;align-items:center;gap:8px;margin-top:12px}.pk-cc label{font-size:12px;font-weight:700}.pk-cc input{flex:1;min-width:0;height:42px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 14px;font-size:15px;font-family:ui-monospace,monospace;letter-spacing:.04em}
+.pkbar{position:relative;height:26px;border-radius:13px;margin-top:6px;touch-action:none;overflow:visible}.hue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.pk-label{font-size:11px;font-weight:600;margin:10px 0 4px;opacity:.7}.pk-cc{display:flex;align-items:center;gap:8px;margin-top:12px}.pk-cc label{font-size:12px;font-weight:700}.pk-cc input{flex:1;min-width:0;height:42px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 14px;font-size:15px;font-family:ui-monospace,monospace;letter-spacing:.04em}
 .knob{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #000;transform:translate(-50%,-50%);pointer-events:none}
 #rs{margin-top:16px;width:100%}
 .sheet{--bg:var(--sb);--ink:var(--si);--mute:var(--sm);--line:var(--sl);z-index:10;max-height:88vh;overflow:auto;position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);color:var(--ink);border-top:1.5px solid var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s}
@@ -513,7 +512,7 @@ function curHex(v){const e=document.createElement("i");e.style.color="var("+v+")
 function h2x(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 function x2h(x){const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,mx?d/mx:0,mx]}
 const pk=document.createElement("div");
-pk.innerHTML='<div class="pk-label">Saturation / Brightness</div><div class="pad"><i class="knob"></i></div><div class="pk-label">Hue</div><div class="hue"><i class="knob"></i></div><div class="pk-cc"><label for="pkCC">CC</label><input id="pkCC" type="text" maxlength="7" value="#000000" aria-label="Color code"></div>';
+pk.innerHTML='<div class="pk-label">Hue</div><div class="pkbar hue"><i class="knob"></i></div><div class="pk-label">Saturation</div><div class="pkbar sat"><i class="knob"></i></div><div class="pk-label">Brightness</div><div class="pkbar bri"><i class="knob"></i></div><div class="pk-cc"><label for="pkCC">CC</label><input id="pkCC" type="text" maxlength="7" value="#000000" aria-label="Color code"></div>';
 let pkK=null,H=0,Sv=0,V=0,clipC=null,clipS=null,clipO=null;
 const DEFCATS=[{id:"deen",n:"Deen",col:"#17A05D"},{id:"work",n:"Work",col:"#2B50FF"},{id:"music",n:"Music",col:"#7B4DFF"},{id:"photo",n:"Photography / Videography",col:"#E23D8C"},{id:"arts",n:"Arts",col:"#FF8A1F"},{id:"health",n:"Health",col:"#111111"}];
 const CATCOL=["#FF8A1F","#2B50FF","#17A05D","#E23D8C","#7B4DFF","#111111"];
@@ -534,14 +533,15 @@ const wdef=()=>lum(curHex("--bg"))>.4?47:56;
 const wLbl=(l,v)=>v<50?l.gd+" "+Math.round((50-v)*2)+"%":v>50?l.gl+" "+Math.round((v-50)*2)+"%":"0%";
 function addCat(){const n=$("#nci").value.trim();if(!n){$("#nci").focus();return}const c={id:uid(),n,col:CATCOL[S.cats.length%CATCOL.length]};S.cats.push(c);sCat=c.id;save();render();$("#nci").value="";$("#ncw").hidden=true;catChips();sSub=null;subUI()}
 function catChips(){$("#cl").hidden=!S.cats.length;$("#cp").innerHTML=S.cats.map(c=>`<button type="button" data-cc="${c.id}" style="--ck:${c.col}" aria-pressed="${sCat===c.id}"><i></i>${esc(c.n)}</button>`).join("")+`<button type="button" data-nc="1">+ ${L().ac}</button>`}
-function pkUI(){const k=pk.querySelectorAll(".knob");pk.querySelector(".pad").style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${h2x(H,1,1)})`;pk.querySelector("#pkCC").value=h2x(H,Sv,V).toUpperCase();
- k[0].style.left=Sv*100+"%";k[0].style.top=(1-V)*100+"%";k[1].style.left=H/360*100+"%";k[1].style.top="50%"}
-function drag(el,fn){const mv=e=>{const r=el.getBoundingClientRect();fn(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))};
+function pkUI(){const k=pk.querySelectorAll(".knob");const pure=h2x(H,1,1),gray=h2x(H,0,V),sat=h2x(H,Sv,V),bright=h2x(H,Sv,1);pk.querySelector(".sat").style.background=`linear-gradient(to right,${gray},${sat})`;pk.querySelector(".bri").style.background=`linear-gradient(to right,#000,${bright})`;pk.querySelector("#pkCC").value=h2x(H,Sv,V).toUpperCase();
+ k[0].style.left=H/360*100+"%";k[0].style.top="50%";k[1].style.left=Sv*100+"%";k[1].style.top="50%";k[2].style.left=V*100+"%";k[2].style.top="50%"}
+function drag(el,fn){const mv=e=>{const r=el.getBoundingClientRect();fn(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)))};
  el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);mv(e);el.onpointermove=mv});
  el.addEventListener("pointerup",()=>{el.onpointermove=null});
  el.addEventListener("pointercancel",()=>{el.onpointermove=null})}
-drag(pk.querySelector(".pad"),(x,y)=>{Sv=x;V=1-y;setC()});
 drag(pk.querySelector(".hue"),x=>{H=x*360;setC()});
+drag(pk.querySelector(".sat"),x=>{Sv=x;setC()});
+drag(pk.querySelector(".bri"),x=>{V=x;setC()});
 function setC(){const x=h2x(H,Sv,V),cc=catOf(pkK);if(cc){cc.col=x;render()}else S.ui.col[pkK]=x;const sw=$("#r-"+pkK+" .swb");if(sw)sw.style.background=x;applyUI();pkUI();save()}
 function openPk(k){
  if(pkK===k){pk.remove();pkK=null;return}
