@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-visible-pixel-bubble-burst-500ms-1">
+<meta name="habitrack-build" content="tick-random-scattered-small-pixel-bubbles-500ms-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -354,21 +354,21 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 }
 
 
-/* Tick feedback: visible pixel bubble burst escapes the cell, 500ms */
-.tick-burst{position:fixed;left:0;top:0;width:8px;height:8px;z-index:50;pointer-events:none;image-rendering:pixelated;will-change:transform,opacity}
+/* Tick feedback: random pixel bubbles, scattered beyond the cell, 500ms */
+.tick-burst{position:fixed;left:0;top:0;width:var(--px-size,4px);height:var(--px-size,4px);z-index:50;pointer-events:none;image-rendering:pixelated;will-change:transform,opacity}
 .tick-burst.core{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickCorePop .5s steps(6,end) both}
 .tick-burst.particle{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickParticlePop .5s steps(6,end) both}
 @keyframes tickCorePop{
-  0%{transform:translate(-50%,-50%) scale(.35);opacity:0}
-  18%{transform:translate(-50%,-50%) scale(1.35);opacity:1;box-shadow:8px 0 0 0 var(--tick-pop),-8px 0 0 0 var(--tick-pop),0 8px 0 0 var(--tick-pop),0 -8px 0 0 var(--tick-pop),8px 8px 0 0 var(--tick-pop),-8px -8px 0 0 var(--tick-pop),8px -8px 0 0 var(--tick-pop),-8px 8px 0 0 var(--tick-pop)}
-  55%{transform:translate(-50%,-50%) scale(1.8);opacity:.9;box-shadow:12px 0 0 0 var(--tick-pop),-12px 0 0 0 var(--tick-pop),0 12px 0 0 var(--tick-pop),0 -12px 0 0 var(--tick-pop),12px 12px 0 0 var(--tick-pop),-12px -12px 0 0 var(--tick-pop),12px -12px 0 0 var(--tick-pop),-12px 12px 0 0 var(--tick-pop)}
-  100%{transform:translate(-50%,-50%) scale(2.2);opacity:0;box-shadow:16px 0 0 -2px var(--tick-pop),-16px 0 0 -2px var(--tick-pop),0 16px 0 -2px var(--tick-pop),0 -16px 0 -2px var(--tick-pop),16px 16px 0 -2px var(--tick-pop),-16px -16px 0 -2px var(--tick-pop),16px -16px 0 -2px var(--tick-pop),-16px 16px 0 -2px var(--tick-pop)}
+  0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
+  22%{transform:translate(-50%,-50%) scale(1.25);opacity:1}
+  62%{transform:translate(-50%,-50%) scale(1.7);opacity:.85}
+  100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}
 }
 @keyframes tickParticlePop{
-  0%{transform:translate(-50%,-50%) translate(0,0) scale(.4);opacity:0}
+  0%{transform:translate(-50%,-50%) translate(0,0) scale(.45);opacity:0}
   18%{opacity:1}
-  72%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.35);opacity:1}
-  100%{transform:translate(-50%,-50%) translate(calc(var(--dx)*1.22),calc(var(--dy)*1.22)) scale(.7);opacity:0}
+  68%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.15);opacity:1}
+  100%{transform:translate(-50%,-50%) translate(calc(var(--dx)*1.12),calc(var(--dy)*1.12)) scale(.65);opacity:0}
 }
 </style>
 </head>
@@ -596,9 +596,15 @@ let pixelAudio=null;
 function playTickBurst(target){
  const r=target.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  const color=getComputedStyle(target).getPropertyValue("--c-tk").trim()||getComputedStyle(target).getPropertyValue("--ck").trim()||getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#FF8A1F";
- const add=(cls,dx=0,dy=0)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);if(cls==="particle"){el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px")}document.body.appendChild(el);window.setTimeout(()=>el.remove(),520)};
- add("core");
- [[0,-29],[21,-21],[29,0],[21,21],[0,29],[-21,21],[-29,0],[-21,-21],[0,-42],[42,0],[0,42],[-42,0]].forEach(([dx,dy])=>add("particle",dx,dy));
+ const add=(cls,dx=0,dy=0,size=4)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);el.style.setProperty("--px-size",size+"px");if(cls==="particle"){el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px")}document.body.appendChild(el);window.setTimeout(()=>el.remove(),520)};
+ add("core",0,0,4);
+ for(let i=0;i<28;i++){
+  const angle=Math.random()*Math.PI*2;
+  const radius=24+Math.random()*40;
+  const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
+  const size=3+Math.random()*2;
+  add("particle",dx,dy,size);
+ }
 }
 function pixelTick(){
  try{
