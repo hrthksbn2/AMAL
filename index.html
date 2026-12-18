@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-50-random-pixel-fire-50px-1s-1">
+<meta name="habitrack-build" content="tick-50-organic-pixel-flame-700ms-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -354,10 +354,10 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 }
 
 
-/* Tick feedback: 50 independently randomized pixel flames, 1s */
+/* Tick feedback: 50 organic pixel-fire trails, 700ms */
 .tick-burst{position:fixed;left:0;top:0;width:var(--px-size,4px);height:var(--px-size,4px);z-index:50;pointer-events:none;image-rendering:pixelated;will-change:transform,opacity}
-.tick-burst.core{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickCorePop 1s steps(10,end) both}
-.tick-burst.particle{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickParticlePop var(--life,1s) steps(10,end) both}
+.tick-burst.core{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickCorePop .7s steps(8,end) both}
+.tick-burst.particle{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickParticlePop var(--life,.7s) steps(8,end) both}
 @keyframes tickCorePop{
   0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
   18%{transform:translate(-50%,-50%) scale(1.25);opacity:1}
@@ -597,19 +597,20 @@ let pixelAudio=null;
 function playTickBurst(target){
  const r=target.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  const color=getComputedStyle(target).getPropertyValue("--c-tk").trim()||getComputedStyle(target).getPropertyValue("--ck").trim()||getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#FF8A1F";
- const add=(cls,dx=0,dy=0,size=4)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);el.style.setProperty("--px-size",size+"px");if(cls==="particle"){el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px")}document.body.appendChild(el);window.setTimeout(()=>el.remove(),520)};
- add("core",0,0,4);
+ const add=(cls,size=4)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);el.style.setProperty("--px-size",size+"px");document.body.appendChild(el);window.setTimeout(()=>el.remove(),760)};
+ add("core",4);
  for(let i=0;i<50;i++){
-  // Every ember gets its own launch point, curved path, speed and lifespan.
-  const sx=(Math.random()-.5)*92,sy=8+Math.random()*30;
-  const rise=42+Math.random()*72;
-  const drift1=(Math.random()-.5)*76,drift2=(Math.random()-.5)*108,drift3=(Math.random()-.5)*82;
-  const p1x=sx+drift1*.35,p1y=sy-rise*.28;
-  const p2x=sx+drift2*.7,p2y=sy-rise*.62;
-  const p3x=sx+drift3,p3y=sy-rise*.84;
-  const dx=sx+(Math.random()-.5)*54,dy=sy-rise*(.85+Math.random()*.4);
+  // Tight ignition at the base, then individual upward trails with gentle sideways flicker.
+  const sx=(Math.random()-.5)*28,sy=5+Math.random()*17;
+  const rise=34+Math.random()*34;
+  const lean=(Math.random()-.5)*48;
+  const flick1=(Math.random()-.5)*12,flick2=(Math.random()-.5)*16,flick3=(Math.random()-.5)*12;
+  const p1x=sx+lean*.22+flick1,p1y=sy-rise*.28;
+  const p2x=sx+lean*.58+flick2,p2y=sy-rise*.61;
+  const p3x=sx+lean*.86+flick3,p3y=sy-rise*.84;
+  const dx=sx+lean+(Math.random()-.5)*10,dy=sy-rise;
   const size=2.5+Math.random()*3;
-  const life=.68+Math.random()*.52;
+  const life=.52+Math.random()*.18,delay=Math.random()*.1;
   const el=document.createElement("i");el.className="tick-burst particle";
   el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);
   el.style.setProperty("--px-size",size+"px");el.style.setProperty("--life",life+"s");
@@ -618,8 +619,8 @@ function playTickBurst(target){
   el.style.setProperty("--p2x",p2x+"px");el.style.setProperty("--p2y",p2y+"px");
   el.style.setProperty("--p3x",p3x+"px");el.style.setProperty("--p3y",p3y+"px");
   el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px");
-  el.style.animationDelay=(Math.random()*.22)+"s";
-  document.body.appendChild(el);window.setTimeout(()=>el.remove(),1500);
+  el.style.animationDelay=delay+"s";
+  document.body.appendChild(el);window.setTimeout(()=>el.remove(),(life+delay)*1000+100);
  }
 }
 function pixelTick(){
