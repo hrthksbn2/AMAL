@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="element-by-element-settings-1">
+<meta name="habitrack-build" content="element-by-element-settings-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -508,7 +508,7 @@ function applyUI(){
  document.documentElement.dataset.tks=u.tick||"circle";
  u.aw!=null?r.setProperty("--arw",u.aw):r.removeProperty("--arw");
  u.ln?r.setProperty("--ln",u.ln+"px"):r.removeProperty("--ln");
- document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:"";for(const c of FONT_CATS)r.removeProperty("--font-"+c.id);let fs=document.getElementById("element-font-rules");if(!fs){fs=document.createElement("style");fs.id="element-font-rules";document.head.appendChild(fs)}const targets={app:".app",yr:".yr",mo:".hd h1",ar:".nv svg",nm:"th.nm button",dt:"thead th b",wd:"thead th i",cn:".cl",tw:".tmb.w",ts:".tmb.s",wk:".wkh span",rl:".wkh",dcl:".cd small",dcv:".cd b",dcs:".cd small",dhd:".dh",dhr:".hb span",kwd:".calendar-weekday",kdn:".calendar-day-number",kct:".calendar-day-count",jhead:"#journalTitle",jdate:".jmeta div",jtime:".jmeta small",jtext:"#journalText",jcl:".jsummary small",jcv:".jsummary b",jhint:".jswipehint"};fs.textContent=Object.entries(u.fonts).filter(([k,v])=>targets[k]&&FONT_OPTIONS.includes(v)).map(([k,v])=>`${targets[k]}{font-family:"${v}",system-ui,sans-serif!important}`).join("\n");}
+ document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:"";for(const c of FONT_CATS)r.removeProperty("--font-"+c.id);let fs=document.getElementById("element-font-rules");if(!fs){fs=document.createElement("style");fs.id="element-font-rules";document.head.appendChild(fs)}const targets={app:".app",yr:".yr",mo:".hd h1",ar:".nv svg",nm:"th.nm button",dt:"thead th b",wd:"thead th i",cn:".cl",tw:".tmb.w",ts:".tmb.s",wk:".wkh span",rl:".wkh",dcl:".fc small",dcv:".fc b",dcs:".fc span",dhd:".dh",dhr:".hb span",kwd:".cwh i",kdn:".cd b",kct:".cd small",jhead:"#journalTitle",jdate:".jmeta div",jtime:".jmeta small",jtext:"#journalText",jcl:".jsummary small",jcv:".jsummary b",jhint:".jswipehint"};fs.textContent=Object.entries(u.fonts).filter(([k,v])=>targets[k]&&FONT_OPTIONS.includes(v)).map(([k,v])=>`${targets[k]}{font-family:"${v}",system-ui,sans-serif!important}`).join("\n");}
 function curHex(v){const e=document.createElement("i");e.style.color="var("+v+")";document.body.appendChild(e);const cs=getComputedStyle(e).color,m=cs.match(/[\d.]+/g),sc=cs.startsWith("color(")?255:1;e.remove();return "#"+m.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(+x*sc))).toString(16).padStart(2,"0")).join("")}
 function h2x(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 function x2h(x){const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,mx?d/mx:0,mx]}
@@ -596,14 +596,14 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
 const SETTING_ELEMENTS={
  "home:header":["app","yr","mo","ar","hd","hcb","hcf"],
- "home:table":["bg","nm","dt","wd","ln","tk","td","cn","tw","ts","wb","wk","rl","we","jblank","jwritten"],
+ "home:table":["bg","nm","dt","wd","ln","td","cn","tw","ts","wb","wk","rl","jblank","jwritten"],
  "home:bar":["bar","st","ad"],"dash:cards":["dcb","dcl","dcv","dcs","dhd"],
  "dash:graph":["dch"],"dash:list":["dhr"],
  "journal":["jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint"],
  "calendar":["kwd","kdn","kct","kfl","kbs","ktd"]
 };
-const FONT_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","cn","tw","ts","wk","rl","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","jhead","jdate","jtime","jtext","jcl","jcv","jhint"]);
-const OPACITY_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","tk","td","lg","st","bar","hd","cn","tw","ts","wb","wk","rl","dcb","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","kfl","kbs","ktd","jhead","jdate","jtime","jtext","jcardbg","jcardborder","jcl","jcv","jhint","jblank","jwritten","hcb","hcf"]);
+const FONT_KEYS=new Set(["app","yr","mo","nm","dt","wd","cn","tw","ts","wk","rl","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","jhead","jdate","jtime","jtext","jcl","jcv","jhint"]);
+const OPACITY_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","tk","td","lg","st","bar","hd","cn","tw","ts","wb","wk","rl","dcb","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","kfl","kbs","ktd","jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint","jblank","jwritten","hcb","hcf","dch"]);
 const FONT_OPTIONS=["Plus Jakarta Sans","Inter","Space Grotesk","IBM Plex Mono","Square","TT Octosquares Trial Bold","Symtext"];
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{},fonts:{},opacity:{}}),pg=setStack[setStack.length-1]||"";
@@ -624,7 +624,7 @@ function renderSet(){
  else if(pg==="pages")h=list([nav("home","Homepage"),nav("dash","Dashboard"),nav("journal","Journal"),nav("calendar","Calendar")]);
  else if(pg==="home")h=list([nav("home:header","Header"),nav("home:table","Table"),nav("home:bar","Bottom Bar")]);
  else if(pg==="home:header")h=list([nav("hl",l.hl),...SETTING_ELEMENTS[pg].map(elementNav)]);
- else if(pg==="home:table")h=list([nav("cats",l.ca,S.cats.length),nav("tick",l.tc),...SETTING_ELEMENTS[pg].map(elementNav)]);
+ else if(pg==="home:table")h=list([nav("cats",l.ca,S.cats.length),nav("tick",l.tc),nav("weekend","Weekend background"),...SETTING_ELEMENTS[pg].map(elementNav)]);
  else if(pg==="home:bar")h=list(SETTING_ELEMENTS[pg].map(elementNav));
  else if(pg==="dash")h=list([nav("dash:cards","Cards"),nav("dash:graph","Graph"),nav("dash:list","List")]);
  else if(SETTING_ELEMENTS[pg])h=list(SETTING_ELEMENTS[pg].map(elementNav));
@@ -635,9 +635,10 @@ function renderSet(){
  else if(pg==="system:backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
  else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`));
  else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}<p class="sub">${l.hcn}</p></div>`;
+ else if(pg==="weekend")h=rowHTML("we");
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
  else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span><em>${(c.subs||[]).length}</em></button>`)):`<p class="sub">${l.c0}</p>`;
- else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div></div>`:"";}
+ else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div><div class="sz"><button class="mb" data-cp="cat_${c.id}">${l.cp}</button><button class="mb" data-ps="cat_${c.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(c.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(c.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${c.id}:${x.id}" aria-label="${l.dc}">×</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${c.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${c.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`:"";}
  else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font",u.fonts[key]||"Plus Jakarta Sans"));if(d)available.push(nav("el:"+key+":size","Size",(u.sz[key]||d)+"px"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity",(u.opacity[key]!=null?u.opacity[key]:100)+"%"));available.push(nav("el:"+key+":color","Color",u.col[key]||""));h=list(available);}
  else if(isSetting&&EL.some(e=>e[0]===key)){
   const e=EL.find(x=>x[0]===key),d=e[2],a=e[3],b=e[4];
