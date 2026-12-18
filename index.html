@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="all-settings-tiles-fixed-uniform-height-56-1">
+<meta name="habitrack-build" content="reset-row-aligned-language-flags-inline-22-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -82,7 +82,7 @@ td{width:36px;min-width:36px;max-width:36px;height:36px}
 .sz output{min-width:42px;text-align:right}
 .pkbar{position:relative;height:26px;border-radius:13px;margin-top:6px;touch-action:none;overflow:visible}.hue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.pk-label{font-size:11px;font-weight:600;margin:10px 0 4px;opacity:.7}.pk-cc{display:flex;align-items:center;gap:8px;margin-top:12px}.pk-cc label{font-size:12px;font-weight:700}.pk-cc input{flex:1;min-width:0;height:42px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 14px;font-size:15px;font-family:ui-monospace,monospace;letter-spacing:.04em}
 .knob{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #000;transform:translate(-50%,-50%);pointer-events:none}
-#rs{margin-top:16px;width:100%}
+#rs{margin-top:0;width:100%}
 .sheet{--bg:var(--sb);--ink:var(--si);--mute:var(--sm);--line:var(--sl);z-index:10;max-height:88vh;overflow:auto;position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);color:var(--ink);border-top:1.5px solid var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s}
 #ss .sheet{top:50vh;top:50dvh;height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain}
 #ss .bk{background:rgba(0,0,0,.12)}
@@ -231,6 +231,7 @@ th.dg{z-index:7}
 .settings-grid .nr::after,.nl .nr::after{position:absolute;right:5px;top:3px;font-size:14px}
 .settings-grid .nr.act{border-style:dashed}
 .nl .nr.lr{flex-direction:column}
+#ss .nl .nr.lr{flex-direction:row;justify-content:flex-start;gap:10px;text-align:left}
 .nr{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0;background:none;border:0;border-bottom:1px solid var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer;color:inherit}
 .nr span{flex:1;min-width:0}
 .nr em{font-style:normal;color:var(--mute);font-size:14px}
@@ -675,7 +676,7 @@ function renderSet(){
  else if(pg==="themes")h=renderThemes();
  else if(pg==="system")h=`<div class="nl system-grid">${[nav("system:lang",l.lg),nav("system:backup","Backup Files"),`<button class="nr" id="rs" type="button"><span>${l.rs}</span></button>`].join("")}</div>`;
  else if(pg==="system:backup")h="";
- else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`));
+ else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0],"sm")}<span>${x[1]}</span></button>`));
  else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}</div>`;
  else if(pg==="weekend")h=rowHTML("we");
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
