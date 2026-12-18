@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="element-by-element-settings-3">
+<meta name="habitrack-build" content="element-by-element-settings-4">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -508,7 +508,7 @@ function applyUI(){
  document.documentElement.dataset.tks=u.tick||"circle";
  u.aw!=null?r.setProperty("--arw",u.aw):r.removeProperty("--arw");
  u.ln?r.setProperty("--ln",u.ln+"px"):r.removeProperty("--ln");
- document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:"";for(const c of FONT_CATS)r.removeProperty("--font-"+c.id);let fs=document.getElementById("element-font-rules");if(!fs){fs=document.createElement("style");fs.id="element-font-rules";document.head.appendChild(fs)}const targets={app:".app",yr:".yr",mo:".hd h1",ar:".nv svg",nm:"th.nm button",dt:"thead th b",wd:"thead th i",cn:".cl",tw:".tmb.w",ts:".tmb.s",wk:".wkh span",rl:".wkh",dcl:".fc small",dcv:".fc b",dcs:".fc span",dhd:".dh",dhr:".hb span",kwd:".cwh i",kdn:".cd b",kct:".cd small",jhead:"#journalTitle",jdate:".jmeta div",jtime:".jmeta small",jtext:"#journalText",jcl:".jsummary small",jcv:".jsummary b",jhint:".jswipehint"};fs.textContent=Object.entries(u.fonts).filter(([k,v])=>targets[k]&&FONT_OPTIONS.includes(v)).map(([k,v])=>`${targets[k]}{font-family:"${v}",system-ui,sans-serif!important}`).join("\n");}
+ document.body.style.fontFamily="";for(const c of FONT_CATS)r.removeProperty("--font-"+c.id);let fs=document.getElementById("element-font-rules");if(!fs){fs=document.createElement("style");fs.id="element-font-rules";document.head.appendChild(fs)}const targets={app:".app",yr:".yr",mo:".hd h1",ar:".nv svg",nm:"th.nm button",dt:"thead th b",wd:"thead th i",cn:".cl",tw:".tmb.w",ts:".tmb.s",wk:".wkh span",rl:".tl",dcl:".fc small",dcv:".fc b",dcs:".fc span",dhd:".dh",dhr:".hb span",kwd:".cwh i",kdn:".cd b",kct:".cd small",jhead:"#journalTitle",jdate:".jmeta div",jtime:".jmeta small",jtext:"#journalText",jcl:".jsummary small",jcv:".jsummary b",jhint:".jswipehint"};fs.textContent=Object.entries(u.fonts).filter(([k,v])=>targets[k]&&FONT_OPTIONS.includes(v)).map(([k,v])=>`${targets[k]}{font-family:"${v}",system-ui,sans-serif!important}`).join("\n");}
 function curHex(v){const e=document.createElement("i");e.style.color="var("+v+")";document.body.appendChild(e);const cs=getComputedStyle(e).color,m=cs.match(/[\d.]+/g),sc=cs.startsWith("color(")?255:1;e.remove();return "#"+m.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(+x*sc))).toString(16).padStart(2,"0")).join("")}
 function h2x(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 function x2h(x){const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,mx?d/mx:0,mx]}
