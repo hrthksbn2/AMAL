@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-no-descriptions-option-tap-1">
+<meta name="habitrack-build" content="settings-all-descriptions-removed-reset-tile-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -400,7 +400,7 @@ button.option-tap{animation:optionTap .24s cubic-bezier(.2,.8,.2,1)}
 <h2 id="ssT"></h2>
 <div id="sb"></div>
 <div class="backup-actions" hidden><button type="button" class="btn ghost" data-bu="export">Export Backup (.json)</button><button type="button" class="btn ghost" data-bu="import">Import Backup (.json)</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
-<button class="btn ghost" id="rs"></button>
+
 </div></div>
 <div id="themeDeletePrompt" hidden><div class="bk"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="themeDeleteTitle"><h2 id="themeDeleteTitle">Sure?</h2><div class="acts"><button type="button" class="btn" id="themeDeleteYes">YES</button><button type="button" class="btn ghost" id="themeDeleteNo">NO</button></div></div></div>
 <div id="journalPage" hidden><header class="jtop"><div class="jmeta"><div id="journalDate"></div><small id="journalTime"></small></div><div class="jactions"><button type="button" id="journalEdit" aria-label="Edit" hidden><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></div></header><input id="journalTitle" type="text" maxlength="100" aria-label="Journal title" placeholder="Title"><textarea id="journalText" aria-label="Journal entry" placeholder="Write your thoughts..."></textarea><div class="jsummary"><div><small id="journalWakeLabel">Wake up</small><b id="journalWakeValue">–</b></div><div><small id="journalSleepLabel">Sleep</small><b id="journalSleepValue">–</b></div></div><div class="jswipehint" id="journalSwipeHint">← Yesterday · SWIPE · Tomorrow →</div></div>
@@ -617,7 +617,7 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
  function renderThemes(){
   const themes=allThemes();
-  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes. Original is the app default appearance.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Apply</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button>'+(t.id==="__original__"?'':'<button type="button" class="btn ghost" data-tdelete="'+esc(t.id)+'">Delete</button>')+'</div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
+  return '<div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Apply</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button>'+(t.id==="__original__"?'':'<button type="button" class="btn ghost" data-tdelete="'+esc(t.id)+'">Delete</button>')+'</div>').join("") :'')+'</div>';
  }
  function saveThemeAsNew(){
   const input=$("#themeName"),name=input.value.trim();if(!name){input.focus();return}
@@ -667,10 +667,10 @@ function renderSet(){
  else if(pg==="popup")h=list([nav("popup:main","Main / Selected bubble"),nav("popup:secondary","Other bubbles")]);
  else if(pg==="popup:main"||pg==="popup:secondary"){const k=pg==="popup:main"?"holdMain":"holdSecond",v=u.col[k]||(k==="holdMain"?(u.col.ad||"#111111"):"#555555");h=`<div class="rw" id="r-${k}"><div class="rh"><span>Color</span><button class="swb" data-sw="${k}" style="background:${v}" aria-label="Color"></button></div></div>`;}
  else if(pg==="themes")h=renderThemes();
- else if(pg==="system")h=list([nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Melayu":"English")),nav("system:backup","Backup Files")]);
- else if(pg==="system:backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
+ else if(pg==="system")h=list([nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")),nav("system:backup","Backup Files"),`<button class="nr" id="rs" type="button">Reset To Default</button>`]);
+ else if(pg==="system:backup")h="";
  else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`));
- else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}<p class="sub">${l.hcn}</p></div>`;
+ else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}</div>`;
  else if(pg==="weekend")h=rowHTML("we");
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
  else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span></button>`)):`<p class="sub">${l.c0}</p>`;
