@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-titlecase-remove-language-button-2">
+<meta name="habitrack-build" content="settings-titlecase-all-settings-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -327,6 +327,10 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 .journal-open .stk{display:none!important}
 /* Settings typography is locked to Plus Jakarta Sans */
 #ss .sheet,#ss .sheet *{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+
+/* Title Case all visible wording throughout Settings */
+#ss .sheet,#themeDeletePrompt .sheet{text-transform:capitalize}
+#ss input,#ss textarea,#themeDeletePrompt input,#themeDeletePrompt textarea{text-transform:none}
 </style>
 </head>
 <body>
