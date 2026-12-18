@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="center-main-button-bottom-bar-1">
+<meta name="habitrack-build" content="settings-hierarchy-page-by-page-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -595,29 +595,48 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{}}),pg=setStack[setStack.length-1]||"";pkK=null;
-const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="system:backup";
+ const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="system:backup";
  const cid=pg.startsWith("cat:")?pg.slice(4):"",cat=cid?S.cats.find(c=>c.id===cid):null,gi=pg.startsWith("col:")?pg.slice(4):"";
-  const ttl=!pg?l.se:pg==="popup"?"Popup Bubbles":pg==="system"?"System":pg==="system:lang"?l.lg:pg==="system:backup"?"Backup Files":pg==="font"?l.fo:pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:pg==="col"?l.co:pg==="cats"?l.ca:pg==="tick"?l.tc:pg==="hl"?l.hl:pg==="themes"?"Save Themes":gi?l[gi]:cat?esc(cat.n):l.se;
+ const nav=(go,label,val="")=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
+ const list=items=>`<div class="nl">${items.join("")}</div>`;
+ const rows=keys=>keys.map(k=>rowHTML(k)).join("");
+ const titles={
+ "":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar",
+ "dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar",
+ "popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files",
+ "font":l.fo,"col":l.co,"cats":l.ca,"tick":l.tc,"hl":l.hl
+ };
+ const ttl=titles[pg]||(pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:gi?l[gi]:cat?esc(cat.n):l.se);
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=pg!=="system";
  let h="";
-  if(!pg)h=`<div class="nl settings-grid"><button type="button" class="nr" data-go="themes"><span>Save Theme</span></button><button type="button" class="nr" data-go="popup"><span>Popup Bubbles</span></button>${nav("font",l.fo,u.font||FONTS[0])}${nav("col",l.co,"")}${nav("cats",l.ca,S.cats.length)}${nav("tick",l.tc,"")}${nav("hl",l.hl,"")}${nav("system","System","")}</div>`;
+ if(pg==="")h=list([nav("ui","UI"),nav("system","System")]);
+ else if(pg==="ui")h=list([nav("pages","Pages"),nav("popup","Popup Bubble"),nav("themes","Save Themes")]);
+ else if(pg==="pages")h=list([nav("home","Homepage"),nav("dash","Dashboard"),nav("journal","Journal"),nav("calendar","Calendar")]);
+ else if(pg==="home")h=list([nav("home:header","Header"),nav("home:table","Table"),nav("home:bar","Bottom Bar")]);
+ else if(pg==="home:header")h=list([nav("col:gh",l.gh),nav("hl",l.hl),nav("font",l.fo)]);
+ else if(pg==="home:table")h=list([nav("col:gp",l.gp),nav("col:gt",l.gt),nav("col:gm",l.gm),nav("cats",l.ca,S.cats.length),nav("tick",l.tc),nav("font",l.fo)]);
+ else if(pg==="home:bar")h=list([nav("col:gb",l.gb)]);
+ else if(pg==="dash")h=list([nav("dash:cards","Cards"),nav("dash:graph","Graph"),nav("dash:list","List"),nav("font",l.fo)]);
+ else if(pg==="dash:cards")h=rows(["dcb","dcl","dcv","dcs","dhd"]);
+ else if(pg==="dash:graph")h=rows(["dch"]);
+ else if(pg==="dash:list")h=rows(["dhr"]);
+ else if(pg==="journal")h=list([nav("col:gj",l.gj),nav("font",l.fo)]);
+ else if(pg==="calendar")h=list([nav("col:gkl",l.gkl),nav("font",l.fo)]);
+ else if(pg==="popup")h=`<p class="theme-note">Choose the active bubble colour and the background colour for the other bubbles.</p><div class="rw" id="r-holdMain"><div class="rh"><span>Main / Selected</span><button class="swb" data-sw="holdMain" style="background:${u.col.holdMain||u.col.ad||"#111111"}" aria-label="Main bubble colour"></button></div></div><div class="rw" id="r-holdSecond"><div class="rh"><span>Secondary / Other bubbles</span><button class="swb" data-sw="holdSecond" style="background:${u.col.holdSecond||"#555555"}" aria-label="Secondary bubble colour"></button></div></div>`;
  else if(pg==="themes")h=renderThemes();
-  else if(pg==="popup")h=`<p class="theme-note">Choose the active bubble colour and the background colour for the other bubbles.</p><div class="rw" id="r-holdMain"><div class="rh"><span>Main / Selected</span><button class="swb" data-sw="holdMain" style="background:${u.col.holdMain||u.col.ad||"#111111"}" aria-label="Main bubble colour"></button></div></div><div class="rw" id="r-holdSecond"><div class="rh"><span>Secondary / Other bubbles</span><button class="swb" data-sw="holdSecond" style="background:${u.col.holdSecond||"#555555"}" aria-label="Secondary bubble colour"></button></div></div>`;
-
-  else if(pg==="system")h=`<div class="nl">${nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Melayu":"English"))}${nav("system:backup","Backup Files","")}</div>`;
-  else if(pg==="system:backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
-  else if(pg==="system:lang")h=`<div class="nl">${[["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
- else if(pg==="font")h=`<div class="nl">${FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`).join("")}</div>`;
+ else if(pg==="system")h=list([nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Melayu":"English")),nav("system:backup","Backup Files")]);
+ else if(pg==="system:backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
+ else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`));
+ else if(pg==="font")h=list(FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`));
  else if(pg.startsWith("fontcat:")){const c=FONT_CATS.find(x=>x.id===pg.slice(8));h=c?`<p class="sub">${c.d}</p><div class="fs">${FONTS.map(f=>`<button data-fc="${c.id}:${f}" aria-pressed="${((u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans")===f}">${f}</button>`).join("")}</div>`:""}
- else if(pg==="col")h=`<div class="nl">${GROUPS.map(([g,ks])=>nav("col:"+g,l[g],ks.length)).join("")}</div>`;
- else if(gi){const g=GROUPS.find(x=>x[0]===gi);h=g?g[1].map(k=>rowHTML(k)).join(""):"";if(gi==="gh")h=`<div class="rw"><div class="rh"><span>${l.hc}</span><button class="mb" data-hcards="1" aria-pressed="${u.hcards!==false}">${u.hcards===false?l.hcoff:l.hcon}</button></div></div>`+h}
- else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} \u00b7 ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}<p class="sub">${l.hcn}</p></div>`;
+ else if(gi){const g=GROUPS.find(x=>x[0]===gi);h=g?rows(g[1]):"";if(gi==="gh")h=`<div class="rw"><div class="rh"><span>${l.hc}</span><button class="mb" data-hcards="1" aria-pressed="${u.hcards!==false}">${u.hcards===false?l.hcoff:l.hcon}</button></div></div>`+h}
+ else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}<p class="sub">${l.hcn}</p></div>`;
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
- else if(pg==="cats")h=S.cats.length?`<div class="nl">${S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span><em>${(c.subs||[]).length}</em></button>`).join("")}</div>`:`<p class="sub">${l.c0}</p>`;
+ else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span><em>${(c.subs||[]).length}</em></button>`)):`<p class="sub">${l.c0}</p>`;
  else if(cat)h=`<div class="rw" id="r-cat_${cat.id}"><div class="rh"><input class="cn" data-cn="${cat.id}" value="${esc(cat.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${cat.id}" style="background:${cat.col}" aria-label="${esc(cat.n)}"></button><button class="mb" data-cd="${cat.id}" aria-label="${l.dc}">\u00d7</button></div><div class="sz"><button class="mb" data-cp="cat_${cat.id}">${l.cp}</button><button class="mb" data-ps="cat_${cat.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(cat.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(cat.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${cat.id}:${x.id}" aria-label="${l.dc}">\u00d7</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${cat.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${cat.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`;
- $("#sb").innerHTML=h}
-$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
+ $("#sb").innerHTML=h;
+}$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
 let tsW=null,tsK=null,tsAp="am";
 $("#tsH").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
 $("#tsM").innerHTML=Array.from({length:60},(_,i)=>`<option value="${i}">${p2(i)}</option>`).join("");
