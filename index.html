@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-hierarchy-page-by-page-1">
+<meta name="habitrack-build" content="settings-hierarchy-page-by-page-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -580,7 +580,7 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
  function renderThemes(){
   const themes=allThemes();
-  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes. Original is the app default appearance.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Open</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button>'+(t.id==="__original__"?'':'<button type="button" class="btn ghost" data-tdelete="'+esc(t.id)+'">Delete</button>')+'</div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
+  return '<p class="theme-note">Save your current appearance, load a saved theme, or overwrite an existing one with your latest changes. Original is the app default appearance.</p><div class="theme-create"><input id="themeName" maxlength="32" placeholder="New theme name" aria-label="New theme name"><button type="button" class="btn" data-tnew="1">Save as New</button></div><div class="theme-list">'+(themes.length?themes.map(t=>'<div class="theme-row"><span class="theme-name">'+esc(t.name)+'</span><button type="button" class="btn ghost" data-tload="'+esc(t.id)+'">Apply</button><button type="button" class="btn ghost" data-tover="'+esc(t.id)+'">Overwrite</button>'+(t.id==="__original__"?'':'<button type="button" class="btn ghost" data-tdelete="'+esc(t.id)+'">Delete</button>')+'</div>').join(""):'<p class="theme-note">No saved themes yet.</p>')+'</div>';
  }
  function saveThemeAsNew(){
   const input=$("#themeName"),name=input.value.trim();if(!name){input.focus();return}
