@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="default-items-table-label-style-controls-1">
+<meta name="habitrack-build" content="tick-pixel-bubble-pop-500ms-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -351,6 +351,16 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 @media(max-width:360px){
   #ss .nl,#ss .settings-grid{gap:6px}
   #ss .nl .nr,#ss .settings-grid .nr{padding:7px 5px;min-height:54px;height:54px;font-size:10px}
+}
+
+
+/* Tick feedback: restrained 8-bit pixel bubble pop, 500ms */
+.c.pf::before{animation:tickPixelBubble .5s steps(5,end) both;will-change:transform,box-shadow}
+@keyframes tickPixelBubble{
+  0%{transform:translate(-50%,-50%) scale(.62);box-shadow:0 0 0 0 transparent}
+  28%{transform:translate(-50%,-50%) scale(1.18);box-shadow:4px 0 0 0 var(--c-tk,var(--ck,var(--ink))),-4px 0 0 0 var(--c-tk,var(--ck,var(--ink))),0 4px 0 0 var(--c-tk,var(--ck,var(--ink))),0 -4px 0 0 var(--c-tk,var(--ck,var(--ink))),4px -4px 0 0 var(--c-tk,var(--ck,var(--ink))),-4px 4px 0 0 var(--c-tk,var(--ck,var(--ink)))}
+  66%{transform:translate(-50%,-50%) scale(1.08);box-shadow:5px 0 0 -1px transparent,-5px 0 0 -1px transparent,0 5px 0 -1px transparent,0 -5px 0 -1px transparent,5px -5px 0 -1px transparent,-5px 5px 0 -1px transparent}
+  100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 transparent}
 }
 
 </style>
@@ -944,7 +954,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],[data-tproceed],[data-tno],[data-tyes],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
-  t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){pixelTick()}save();renderStats();return}
+  t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");window.setTimeout(()=>t.classList.remove("pf"),500);pixelTick()}save();renderStats();return}
  if(d.ts){S.ui.tick=d.ts;applyUI();save();document.querySelectorAll("[data-ts]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ts===d.ts));return}
  if(d.go){setStack.push(d.go);renderSet();$("#ss .sheet").scrollTop=0;return}
  if(d.bk){setStack.pop();renderSet();return}
