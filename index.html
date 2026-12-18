@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-animation-bubble-light-opacity60-1">
+<meta name="habitrack-build" content="tick-animation-in-tick-settings-opacity60-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -741,7 +741,7 @@ function renderSet(){
  const labelFor=k=>{const i=EL.findIndex(e=>e[0]===k);return i>=0?l.el[i]:k};
  const elementNav=k=>nav("el:"+k,labelFor(k));
  const key=pg.split(":")[1],setting=pg.split(":")[2],isSetting=pg.startsWith("el:")&&["font","size","opacity","color"].includes(setting),isElement=pg.startsWith("el:")&&!isSetting;
- const titles={"":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar","dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar","popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files","system:animation":l.animation,"hl":l.hl};
+ const titles={"":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar","dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar","popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files","hl":l.hl};
  const ttl=isElement?labelFor(key):isSetting?({font:"Font",size:"Size",opacity:"Opacity",color:"Color"}[setting]):(titles[pg]||(pg.startsWith("cat:")?l.ca:l.se));
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
 
@@ -758,13 +758,13 @@ function renderSet(){
  else if(pg==="popup")h=list([nav("popup:main","Main / Selected bubble"),nav("popup:secondary","Other bubbles")]);
  else if(pg==="popup:main"||pg==="popup:secondary"){const k=pg==="popup:main"?"holdMain":"holdSecond",v=u.col[k]||(k==="holdMain"?(u.col.ad||"#111111"):"#555555");h=`<div class="rw" id="r-${k}"><div class="rh"><span>Color</span><button class="swb" data-sw="${k}" style="background:${v}" aria-label="Color"></button></div></div>`;}
  else if(pg==="themes")h=renderThemes();
- else if(pg==="system")h=`<div class="nl system-grid">${[nav("system:lang",l.lg),nav("system:backup","Backup Files"),nav("system:animation",l.animation,(u.tickAnimation==="light"?"Light":"Bubble")),nav("vibration",l.vibration,(u.vibrate===false?l.off:l.on)),`<button class="nr" id="rs" type="button"><span>${l.rs}</span></button>`].join("")}</div>`;
+ else if(pg==="system")h=`<div class="nl system-grid">${[nav("system:lang",l.lg),nav("system:backup","Backup Files"),nav("vibration",l.vibration,(u.vibrate===false?l.off:l.on)),`<button class="nr" id="rs" type="button"><span>${l.rs}</span></button>`].join("")}</div>`;
  else if(pg==="system:backup")h="";
- else if(pg==="system:animation")h=`<p class="lb">${l.animation}</p><div class="fs"><button data-tick-animation="bubble" aria-pressed="${(u.tickAnimation||"bubble")==="bubble"}">Bubble</button><button data-tick-animation="light" aria-pressed="${u.tickAnimation==="light"}">Light</button></div>`;
+ 
  else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0],"sm")}<span>${x[1]}</span></button>`));
  else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}</div>`;
  else if(pg==="weekend")h=rowHTML("we");
- else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
+ else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div><p class="lb">${l.animation}</p><div class="fs"><button data-tick-animation="bubble" aria-pressed="${(u.tickAnimation||"bubble")==="bubble"}">Bubble</button><button data-tick-animation="light" aria-pressed="${u.tickAnimation==="light"}">Light</button></div>${rowHTML("tk")}`;
  else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span></button>`)):`<p class="sub">${l.c0}</p>`;
  else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div><div class="sz"><button class="mb" data-cp="cat_${c.id}">${l.cp}</button><button class="mb" data-ps="cat_${c.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(c.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(c.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${c.id}:${x.id}" aria-label="${l.dc}">×</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${c.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${c.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`:"";}
  else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font"));if(d)available.push(nav("el:"+key+":size","Size"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity"));available.push(nav("el:"+key+":color","Color"));h=list(available);}
