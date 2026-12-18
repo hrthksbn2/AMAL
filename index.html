@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-hierarchy-page-by-page-2">
+<meta name="habitrack-build" content="element-by-element-settings-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -81,7 +81,7 @@ td{width:36px;min-width:36px;max-width:36px;height:36px}
 .sz input{flex:1;accent-color:var(--ink)}
 .sz output{min-width:42px;text-align:right}
 .pad{position:relative;height:150px;border-radius:12px;margin-top:12px;touch-action:none}
-.hue{position:relative;height:26px;border-radius:13px;margin-top:12px;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.hue{position:relative;height:26px;border-radius:13px;margin-top:12px;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.pk-label{font-size:11px;font-weight:600;margin:10px 0 4px;opacity:.7}.pk-cc{display:flex;align-items:center;gap:8px;margin-top:12px}.pk-cc label{font-size:12px;font-weight:700}.pk-cc input{flex:1;min-width:0;height:42px;border:1px solid var(--ink);border-radius:999px;background:none;padding:0 14px;font-size:15px;font-family:ui-monospace,monospace;letter-spacing:.04em}
 .knob{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #000;transform:translate(-50%,-50%);pointer-events:none}
 #rs{margin-top:16px;width:100%}
 .sheet{--bg:var(--sb);--ink:var(--si);--mute:var(--sm);--line:var(--sl);z-index:10;max-height:88vh;overflow:auto;position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);color:var(--ink);border-top:1.5px solid var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s}
@@ -99,7 +99,7 @@ tr.jr{height:36px!important}tr.jr>th,tr.jr>td{height:36px!important;min-height:3
 :root{--ac:#FF8A1F;--c-td:var(--ac);--c-ad:var(--ac);--on-td:#000;--on-ad:#000}
 button,input{letter-spacing:inherit}
 body{font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;letter-spacing:-.02em}
-.fc b,.sb b{font-family:var(--font-hero,"Plus Jakarta Sans"),system-ui,sans-serif}.app,.yr,.hd h1{font-family:var(--font-title,"Plus Jakarta Sans"),system-ui,sans-serif}.dh{font-family:var(--font-section,"Plus Jakarta Sans"),system-ui,sans-serif}.hb span,#journalTitle,#journalText{font-family:var(--font-body,"Plus Jakarta Sans"),system-ui,sans-serif}.fc small,.fc span,.sb small,.cd b,.cd small,.jsummary b{font-family:var(--font-data,"Plus Jakarta Sans"),system-ui,sans-serif}.jmeta small,.jswipehint,.jsummary small{font-family:var(--font-labels,"Plus Jakarta Sans"),system-ui,sans-serif}
+
 .app{font-weight:500;letter-spacing:.01em}
 .yr,.hd h1{font-weight:400;letter-spacing:-.04em}
 .nv svg{stroke-width:1.6}
@@ -497,7 +497,7 @@ function applyUI(){
  const u=S.ui||(S.ui={col:{},sz:{}}),r=document.documentElement.style;
  if(u.font&&!FONTS.includes(u.font))u.font=FONTS[0];
  if(!u.hl)u.hl={ym:"c",a:1,b:2,c:5,d:6,e:3,f:4};if(u.hl.e==null){const us=[u.hl.a,u.hl.b,u.hl.c,u.hl.d],fr=[1,2,3,4,5,6].filter(n=>!us.includes(n));u.hl.e=fr[0];u.hl.f=fr[1]}document.documentElement.dataset.hy=u.hl.ym;if(!u.hc)u.hc=["pd","ws","sd","st","tt","bd"];
- for(const [k,v,d] of EL){u.col[k]?r.setProperty(v,u.col[k]):r.removeProperty(v);if(d){const p="--s-"+k;u.sz[k]?r.setProperty(p,u.sz[k]+"px"):r.removeProperty(p)}}
+ if(!u.opacity)u.opacity={};if(!u.fonts)u.fonts={};for(const [k,v,d] of EL){const op=u.opacity[k];if(u.col[k])r.setProperty(v,op!=null&&op<100?`color-mix(in srgb,${u.col[k]} ${op}%,transparent)`:u.col[k]);else if(op!=null&&op<100){const base=curHex(v);r.setProperty(v,`color-mix(in srgb,${base} ${op}%,transparent)`)}else r.removeProperty(v);if(d){const p="--s-"+k;u.sz[k]?r.setProperty(p,u.sz[k]+"px"):r.removeProperty(p)}}
  r.setProperty("--jline-opacity",(u.jlo!=null?u.jlo:35)+"%");
  u.col.hd?r.setProperty("--on-hd",lum(u.col.hd)>.18?"#000":"#fff"):r.removeProperty("--on-hd");
  const holdMain=u.col.holdMain||u.col.ad||"#111111",holdSecond=u.col.holdSecond||"#555555";r.setProperty("--hold-main",holdMain);r.setProperty("--hold-second",holdSecond);r.setProperty("--hold-main-ink",lum(holdMain)>.18?"#000":"#fff");r.setProperty("--hold-second-ink",lum(holdSecond)>.18?"#000":"#fff");
@@ -508,12 +508,12 @@ function applyUI(){
  document.documentElement.dataset.tks=u.tick||"circle";
  u.aw!=null?r.setProperty("--arw",u.aw):r.removeProperty("--arw");
  u.ln?r.setProperty("--ln",u.ln+"px"):r.removeProperty("--ln");
- document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:"";for(const c of FONT_CATS){const v=u.fonts&&u.fonts[c.id];if(v&&FONTS.includes(v))r.setProperty("--font-"+c.id,`"${v}"`);else r.removeProperty("--font-"+c.id)}}
+ document.body.style.fontFamily=u.font?`"${u.font}",system-ui,sans-serif`:"";for(const c of FONT_CATS)r.removeProperty("--font-"+c.id);let fs=document.getElementById("element-font-rules");if(!fs){fs=document.createElement("style");fs.id="element-font-rules";document.head.appendChild(fs)}const targets={app:".app",yr:".yr",mo:".hd h1",ar:".nv svg",nm:"th.nm button",dt:"thead th b",wd:"thead th i",cn:".cl",tw:".tmb.w",ts:".tmb.s",wk:".wkh span",rl:".wkh",dcl:".cd small",dcv:".cd b",dcs:".cd small",dhd:".dh",dhr:".hb span",kwd:".calendar-weekday",kdn:".calendar-day-number",kct:".calendar-day-count",jhead:"#journalTitle",jdate:".jmeta div",jtime:".jmeta small",jtext:"#journalText",jcl:".jsummary small",jcv:".jsummary b",jhint:".jswipehint"};fs.textContent=Object.entries(u.fonts).filter(([k,v])=>targets[k]&&FONT_OPTIONS.includes(v)).map(([k,v])=>`${targets[k]}{font-family:"${v}",system-ui,sans-serif!important}`).join("\n");}
 function curHex(v){const e=document.createElement("i");e.style.color="var("+v+")";document.body.appendChild(e);const cs=getComputedStyle(e).color,m=cs.match(/[\d.]+/g),sc=cs.startsWith("color(")?255:1;e.remove();return "#"+m.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(+x*sc))).toString(16).padStart(2,"0")).join("")}
 function h2x(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")}
 function x2h(x){const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,mx?d/mx:0,mx]}
 const pk=document.createElement("div");
-pk.innerHTML='<div class="pad"><i class="knob"></i></div><div class="hue"><i class="knob"></i></div>';
+pk.innerHTML='<div class="pk-label">Saturation / Brightness</div><div class="pad"><i class="knob"></i></div><div class="pk-label">Hue</div><div class="hue"><i class="knob"></i></div><div class="pk-cc"><label for="pkCC">CC</label><input id="pkCC" type="text" maxlength="7" value="#000000" aria-label="Color code"></div>';
 let pkK=null,H=0,Sv=0,V=0,clipC=null,clipS=null;
 const DEFCATS=[{id:"deen",n:"Deen",col:"#17A05D"},{id:"work",n:"Work",col:"#2B50FF"},{id:"music",n:"Music",col:"#7B4DFF"},{id:"photo",n:"Photography / Videography",col:"#E23D8C"},{id:"arts",n:"Arts",col:"#FF8A1F"},{id:"health",n:"Health",col:"#111111"}];
 const CATCOL=["#FF8A1F","#2B50FF","#17A05D","#E23D8C","#7B4DFF","#111111"];
@@ -534,7 +534,7 @@ const wdef=()=>lum(curHex("--bg"))>.4?47:56;
 const wLbl=(l,v)=>v<50?l.gd+" "+Math.round((50-v)*2)+"%":v>50?l.gl+" "+Math.round((v-50)*2)+"%":"0%";
 function addCat(){const n=$("#nci").value.trim();if(!n){$("#nci").focus();return}const c={id:uid(),n,col:CATCOL[S.cats.length%CATCOL.length]};S.cats.push(c);sCat=c.id;save();render();$("#nci").value="";$("#ncw").hidden=true;catChips();sSub=null;subUI()}
 function catChips(){$("#cl").hidden=!S.cats.length;$("#cp").innerHTML=S.cats.map(c=>`<button type="button" data-cc="${c.id}" style="--ck:${c.col}" aria-pressed="${sCat===c.id}"><i></i>${esc(c.n)}</button>`).join("")+`<button type="button" data-nc="1">+ ${L().ac}</button>`}
-function pkUI(){const k=pk.querySelectorAll(".knob");pk.firstChild.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${h2x(H,1,1)})`;
+function pkUI(){const k=pk.querySelectorAll(".knob");pk.querySelector(".pad").style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${h2x(H,1,1)})`;pk.querySelector("#pkCC").value=h2x(H,Sv,V).toUpperCase();
  k[0].style.left=Sv*100+"%";k[0].style.top=(1-V)*100+"%";k[1].style.left=H/360*100+"%";k[1].style.top="50%"}
 function drag(el,fn){const mv=e=>{const r=el.getBoundingClientRect();fn(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))};
  el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);mv(e);el.onpointermove=mv});
@@ -542,12 +542,13 @@ function drag(el,fn){const mv=e=>{const r=el.getBoundingClientRect();fn(Math.min
  el.addEventListener("pointercancel",()=>{el.onpointermove=null})}
 drag(pk.firstChild,(x,y)=>{Sv=x;V=1-y;setC()});
 drag(pk.lastChild,x=>{H=x*360;setC()});
-function setC(){const x=h2x(H,Sv,V),cc=catOf(pkK);if(cc){cc.col=x;render()}else S.ui.col[pkK]=x;$("#r-"+pkK+" .swb").style.background=x;applyUI();pkUI();save()}
+function setC(){const x=h2x(H,Sv,V),cc=catOf(pkK);if(cc){cc.col=x;render()}else S.ui.col[pkK]=x;const sw=$("#r-"+pkK+" .swb");if(sw)sw.style.background=x;applyUI();pkUI();save()}
 function openPk(k){
  if(pkK===k){pk.remove();pkK=null;return}
  pkK=k;$("#r-"+k).appendChild(pk);
  const v=(EL.find(e=>e[0]===k)||[])[1],cc=catOf(k);
  const fallback=k==="tk"?tk0():k==="holdMain"?(S.ui.col.ad||"#111111"):k==="holdSecond"?"#555555":(v?curHex(v):"#555555");[H,Sv,V]=x2h(cc?cc.col:(S.ui.col[k]||fallback));pkUI()}
+pk.addEventListener("change",e=>{if(e.target.id!=="pkCC")return;const v=e.target.value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(v)){[H,Sv,V]=x2h(v.startsWith("#")?v:"#"+v);setC()}else pkUI()});
 function buzz(){try{if(navigator.vibrate){navigator.vibrate(6);return}}catch(e){}try{const l=$("#hpl");if(l)l.click()}catch(e){}}
 const FLAG={ms:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect y="0.00" width="100" height="7.19" fill="#CC0001"/><rect y="7.14" width="100" height="7.19" fill="#fff"/><rect y="14.29" width="100" height="7.19" fill="#CC0001"/><rect y="21.43" width="100" height="7.19" fill="#fff"/><rect y="28.57" width="100" height="7.19" fill="#CC0001"/><rect y="35.71" width="100" height="7.19" fill="#fff"/><rect y="42.86" width="100" height="7.19" fill="#CC0001"/><rect y="50.00" width="100" height="7.19" fill="#fff"/><rect y="57.14" width="100" height="7.19" fill="#CC0001"/><rect y="64.29" width="100" height="7.19" fill="#fff"/><rect y="71.43" width="100" height="7.19" fill="#CC0001"/><rect y="78.57" width="100" height="7.19" fill="#fff"/><rect y="85.71" width="100" height="7.19" fill="#CC0001"/><rect y="92.86" width="100" height="7.19" fill="#fff"/><rect width="100" height="50" fill="#010066"/><circle cx="38" cy="25" r="15" fill="#FC0"/><circle cx="43" cy="25" r="12" fill="#010066"/><polygon points="69.0,12.0 70.4,19.0 74.6,13.3 72.9,20.2 79.2,16.9 74.6,22.3 81.7,22.1 75.2,25.0 81.7,27.9 74.6,27.7 79.2,33.1 72.9,29.8 74.6,36.7 70.4,31.0 69.0,38.0 67.6,31.0 63.4,36.7 65.1,29.8 58.8,33.1 63.4,27.7 56.3,27.9 62.8,25.0 56.3,22.1 63.4,22.3 58.8,16.9 65.1,20.2 63.4,13.3 67.6,19.0" fill="#FC0"/></svg>',en:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#012169"/><path d="M0 0L100 100M100 0L0 100" stroke="#fff" stroke-width="20"/><path d="M0 0L100 100M100 0L0 100" stroke="#C8102E" stroke-width="8"/><path d="M50 0V100M0 50H100" stroke="#fff" stroke-width="32"/><path d="M50 0V100M0 50H100" stroke="#C8102E" stroke-width="18"/></svg>'};
 const flag=(k,z)=>`<span class="flag${z?" "+z:""}">${FLAG[k]}</span>`;
@@ -593,20 +594,28 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
   if(!confirm('Overwrite "'+theme.name+'" with the current appearance?'))return;
   theme.snapshot=themeSnapshot();theme.updatedAt=Date.now();writeThemes(themes);renderSet();
  }
+const SETTING_ELEMENTS={
+ "home:header":["app","yr","mo","ar","hd","hcb","hcf"],
+ "home:table":["bg","nm","dt","wd","ln","tk","td","cn","tw","ts","wb","wk","rl","we","jblank","jwritten"],
+ "home:bar":["bar","st","ad"],"dash:cards":["dcb","dcl","dcv","dcs","dhd"],
+ "dash:graph":["dch"],"dash:list":["dhr"],
+ "journal":["jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint"],
+ "calendar":["kwd","kdn","kct","kfl","kbs","ktd"]
+};
+const FONT_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","cn","tw","ts","wk","rl","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","jhead","jdate","jtime","jtext","jcl","jcv","jhint"]);
+const OPACITY_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","tk","td","lg","st","bar","hd","cn","tw","ts","wb","wk","rl","dcb","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","kfl","kbs","ktd","jhead","jdate","jtime","jtext","jcardbg","jcardborder","jcl","jcv","jhint","jblank","jwritten","hcb","hcf"]);
+const FONT_OPTIONS=["Plus Jakarta Sans","Inter","Space Grotesk","IBM Plex Mono","Square","TT Octosquares Trial Bold","Symtext"];
 function renderSet(){
- const l=L(),u=S.ui||(S.ui={col:{},sz:{}}),pg=setStack[setStack.length-1]||"";pkK=null;
+ const l=L(),u=S.ui||(S.ui={col:{},sz:{},fonts:{},opacity:{}}),pg=setStack[setStack.length-1]||"";
+ if(!u.col)u.col={};if(!u.sz)u.sz={};if(!u.fonts)u.fonts={};if(!u.opacity)u.opacity={};
  const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="system:backup";
- const cid=pg.startsWith("cat:")?pg.slice(4):"",cat=cid?S.cats.find(c=>c.id===cid):null,gi=pg.startsWith("col:")?pg.slice(4):"";
  const nav=(go,label,val="")=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
  const list=items=>`<div class="nl">${items.join("")}</div>`;
- const rows=keys=>keys.map(k=>rowHTML(k)).join("");
- const titles={
- "":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar",
- "dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar",
- "popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files",
- "font":l.fo,"col":l.co,"cats":l.ca,"tick":l.tc,"hl":l.hl
- };
- const ttl=titles[pg]||(pg.startsWith("fontcat:")?(FONT_CATS.find(c=>c.id===pg.slice(8))||{}).n||l.fo:gi?l[gi]:cat?esc(cat.n):l.se);
+ const labelFor=k=>{const i=EL.findIndex(e=>e[0]===k);return i>=0?l.el[i]:k};
+ const elementNav=k=>nav("el:"+k,labelFor(k),[FONT_KEYS.has(k)?"Font":null,EL.find(e=>e[0]===k)?.[2]?"Size":null,OPACITY_KEYS.has(k)?"Opacity":null,"Color"].filter(Boolean).join(" · "));
+ const key=pg.split(":")[1],setting=pg.split(":")[2],isSetting=pg.startsWith("el:")&&["font","size","opacity","color"].includes(setting),isElement=pg.startsWith("el:")&&!isSetting;
+ const titles={"":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar","dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar","popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files","hl":l.hl};
+ const ttl=isElement?labelFor(key):isSetting?({font:"Font",size:"Size",opacity:"Opacity",color:"Color"}[setting]):(titles[pg]||(pg.startsWith("cat:")?l.ca:l.se));
  $("#ssT").innerHTML=(pg?`<button class="bkb" data-bk="1" aria-label="${l.bk}">\u2039</button>`:"")+ttl;
  $("#rs").textContent=l.rs;$("#rs").hidden=pg!=="system";
  let h="";
@@ -614,29 +623,33 @@ function renderSet(){
  else if(pg==="ui")h=list([nav("pages","Pages"),nav("popup","Popup Bubble"),nav("themes","Save Themes")]);
  else if(pg==="pages")h=list([nav("home","Homepage"),nav("dash","Dashboard"),nav("journal","Journal"),nav("calendar","Calendar")]);
  else if(pg==="home")h=list([nav("home:header","Header"),nav("home:table","Table"),nav("home:bar","Bottom Bar")]);
- else if(pg==="home:header")h=list([nav("col:gh",l.gh),nav("hl",l.hl),nav("font",l.fo)]);
- else if(pg==="home:table")h=list([nav("col:gp",l.gp),nav("col:gt",l.gt),nav("col:gm",l.gm),nav("cats",l.ca,S.cats.length),nav("tick",l.tc),nav("font",l.fo)]);
- else if(pg==="home:bar")h=list([nav("col:gb",l.gb)]);
- else if(pg==="dash")h=list([nav("dash:cards","Cards"),nav("dash:graph","Graph"),nav("dash:list","List"),nav("font",l.fo)]);
- else if(pg==="dash:cards")h=rows(["dcb","dcl","dcv","dcs","dhd"]);
- else if(pg==="dash:graph")h=rows(["dch"]);
- else if(pg==="dash:list")h=rows(["dhr"]);
- else if(pg==="journal")h=list([nav("col:gj",l.gj),nav("font",l.fo)]);
- else if(pg==="calendar")h=list([nav("col:gkl",l.gkl),nav("font",l.fo)]);
- else if(pg==="popup")h=`<p class="theme-note">Choose the active bubble colour and the background colour for the other bubbles.</p><div class="rw" id="r-holdMain"><div class="rh"><span>Main / Selected</span><button class="swb" data-sw="holdMain" style="background:${u.col.holdMain||u.col.ad||"#111111"}" aria-label="Main bubble colour"></button></div></div><div class="rw" id="r-holdSecond"><div class="rh"><span>Secondary / Other bubbles</span><button class="swb" data-sw="holdSecond" style="background:${u.col.holdSecond||"#555555"}" aria-label="Secondary bubble colour"></button></div></div>`;
+ else if(pg==="home:header")h=list([nav("hl",l.hl),...SETTING_ELEMENTS[pg].map(elementNav)]);
+ else if(pg==="home:table")h=list([nav("cats",l.ca,S.cats.length),nav("tick",l.tc),...SETTING_ELEMENTS[pg].map(elementNav)]);
+ else if(pg==="home:bar")h=list(SETTING_ELEMENTS[pg].map(elementNav));
+ else if(pg==="dash")h=list([nav("dash:cards","Cards"),nav("dash:graph","Graph"),nav("dash:list","List")]);
+ else if(SETTING_ELEMENTS[pg])h=list(SETTING_ELEMENTS[pg].map(elementNav));
+ else if(pg==="popup")h=list([nav("popup:main","Main / Selected bubble"),nav("popup:secondary","Other bubbles")]);
+ else if(pg==="popup:main"||pg==="popup:secondary"){const k=pg==="popup:main"?"holdMain":"holdSecond",v=u.col[k]||(k==="holdMain"?(u.col.ad||"#111111"):"#555555");h=`<div class="rw" id="r-${k}"><div class="rh"><span>Color</span><button class="swb" data-sw="${k}" style="background:${v}" aria-label="Color"></button></div></div>`;}
  else if(pg==="themes")h=renderThemes();
  else if(pg==="system")h=list([nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")+(S.lang==="ms"?"Bahasa Melayu":"English")),nav("system:backup","Backup Files")]);
  else if(pg==="system:backup")h='<p class="theme-note">Export a JSON copy of your habits, logs, journals and settings. Keep the file somewhere safe. Import replaces the data currently on this device.</p>';
  else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`));
- else if(pg==="font")h=list(FONT_CATS.map(c=>`<button class="nr" data-go="fontcat:${c.id}"><span><b>${c.n}</b><small style="display:block;opacity:.6;font-size:11px;font-weight:400">${c.d}</small></span><em>${(u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans"}</em></button>`));
- else if(pg.startsWith("fontcat:")){const c=FONT_CATS.find(x=>x.id===pg.slice(8));h=c?`<p class="sub">${c.d}</p><div class="fs">${FONTS.map(f=>`<button data-fc="${c.id}:${f}" aria-pressed="${((u.fonts&&u.fonts[c.id])||"Plus Jakarta Sans")===f}">${f}</button>`).join("")}</div>`:""}
- else if(gi){const g=GROUPS.find(x=>x[0]===gi);h=g?rows(g[1]):"";if(gi==="gh")h=`<div class="rw"><div class="rh"><span>${l.hc}</span><button class="mb" data-hcards="1" aria-pressed="${u.hcards!==false}">${u.hcards===false?l.hcoff:l.hcon}</button></div></div>`+h}
  else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}<p class="sub">${l.hcn}</p></div>`;
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
  else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span><em>${(c.subs||[]).length}</em></button>`)):`<p class="sub">${l.c0}</p>`;
- else if(cat)h=`<div class="rw" id="r-cat_${cat.id}"><div class="rh"><input class="cn" data-cn="${cat.id}" value="${esc(cat.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${cat.id}" style="background:${cat.col}" aria-label="${esc(cat.n)}"></button><button class="mb" data-cd="${cat.id}" aria-label="${l.dc}">\u00d7</button></div><div class="sz"><button class="mb" data-cp="cat_${cat.id}">${l.cp}</button><button class="mb" data-ps="cat_${cat.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(cat.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(cat.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${cat.id}:${x.id}" aria-label="${l.dc}">\u00d7</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${cat.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${cat.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`;
+ else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div></div>`:"";}
+ else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font",u.fonts[key]||"Plus Jakarta Sans"));if(d)available.push(nav("el:"+key+":size","Size",(u.sz[key]||d)+"px"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity",(u.opacity[key]!=null?u.opacity[key]:100)+"%"));available.push(nav("el:"+key+":color","Color",u.col[key]||""));h=list(available);}
+ else if(isSetting&&EL.some(e=>e[0]===key)){
+  const e=EL.find(x=>x[0]===key),d=e[2],a=e[3],b=e[4];
+  if(setting==="font")h=`<p class="sub">Choose a font for this element only.</p><div class="fs">${FONT_OPTIONS.map(font=>`<button data-efc="${key}:${font}" aria-pressed="${(u.fonts[key]||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
+  if(setting==="size"&&d)h=`<div class="rw"><div class="rh"><span>Size</span><output>${u.sz[key]||d}px</output></div><div class="sz"><input type="range" min="${a}" max="${b}" step="1" value="${u.sz[key]||d}" data-z="${key}" aria-label="Size"><output>${u.sz[key]||d}px</output></div></div>`;
+  if(setting==="opacity"&&OPACITY_KEYS.has(key))h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${u.opacity[key]!=null?u.opacity[key]:100}" data-opacity="${key}" aria-label="Opacity"><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div></div>`;
+  if(setting==="color"){const color=u.col[key]||(key==="holdMain"?(u.col.ad||"#111111"):key==="holdSecond"?"#555555":e[1]?curHex(e[1]):"#555555");h=`<div class="rw" id="r-${key}"><div class="rh"><span>Color</span><button class="swb" data-sw="${key}" style="background:${color}" aria-label="Color"></button></div></div>`;}
+ }
  $("#sb").innerHTML=h;
-}$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
+ if(setting==="color"&&EL.some(e=>e[0]===key))openPk(key);
+ if(pg==="popup:main"||pg==="popup:secondary")openPk(pg==="popup:main"?"holdMain":"holdSecond");
+}$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const op=e.target.dataset.opacity;if(op){S.ui.opacity=S.ui.opacity||{};S.ui.opacity[op]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
 let tsW=null,tsK=null,tsAp="am";
 $("#tsH").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
 $("#tsM").innerHTML=Array.from({length:60},(_,i)=>`<option value="${i}">${p2(i)}</option>`).join("");
@@ -882,7 +895,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tdelete],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tdelete],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -926,6 +939,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  if(d.szp){if(clipS==null)return;const e=EL.find(x=>x[0]===d.szp),v=Math.max(e[3],Math.min(e[4],clipS)),r=$("#r-"+d.szp),i=r&&r.querySelector("[data-z]");S.ui.sz[d.szp]=v;if(i){i.value=v;i.nextElementSibling.textContent=v+"px"}applyUI();save();return}
  if(d.cp){clipC=catOf(d.cp)?catOf(d.cp).col:S.ui.col[d.cp]||(d.cp==="tk"?tk0():curHex(EL.find(e=>e[0]===d.cp)[1]));document.querySelectorAll("[data-ps]").forEach(b=>{b.disabled=false;b.querySelector("i").style.background=clipC});return}
  if(d.ps){if(!clipC)return;if(catOf(d.ps)){catOf(d.ps).col=clipC;render()}else S.ui.col[d.ps]=clipC;$("#r-"+d.ps+" .swb").style.background=clipC;if(pkK===d.ps){[H,Sv,V]=x2h(clipC);pkUI()}applyUI();save();return}
+ if(d.efc){const q=d.efc.split(":"),id=q.shift(),font=q.join(":");S.ui.fonts=S.ui.fonts||{};S.ui.fonts[id]=font;applyUI();save();renderSet();return}
  if(d.fc){const q=d.fc.split(":"),id=q.shift(),font=q.join(":");S.ui.fonts=S.ui.fonts||{};S.ui.fonts[id]=font;applyUI();save();renderSet();return}
  if(d.f){S.ui.font=d.f;applyUI();save();document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===d.f));return}
  if(t.id==="rs"){S.ui={col:{},sz:{}};applyUI();save();renderSet();return}
