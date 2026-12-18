@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="color-picker-four-bars-1">
+<meta name="habitrack-build" content="color-picker-four-bars-2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -547,7 +547,7 @@ function openPk(k){
  if(pkK===k){pk.remove();pkK=null;return}
  pkK=k;$("#r-"+k).appendChild(pk);
  const v=(EL.find(e=>e[0]===k)||[])[1],cc=catOf(k);
- const fallback=k==="tk"?tk0():k==="holdMain"?(S.ui.col.ad||"#111111"):k==="holdSecond"?"#555555":(v?curHex(v):"#555555");[H,Sv,V]=x2h(cc?cc.col:(S.ui.col[k]||fallback));pkUI()}
+ const saved=cc?cc.col:S.ui.col[k];if(saved&&/^#[0-9a-fA-F]{6}$/.test(saved)){[H,Sv,V]=x2h(saved)}else{H=Math.random()*360;Sv=1;V=.5}pkUI()}
 pk.addEventListener("change",e=>{if(e.target.id!=="pkCC")return;const v=e.target.value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(v)){[H,Sv,V]=x2h(v.startsWith("#")?v:"#"+v);setC()}else pkUI()});
 function buzz(){try{if(navigator.vibrate){navigator.vibrate(6);return}}catch(e){}try{const l=$("#hpl");if(l)l.click()}catch(e){}}
 const FLAG={ms:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect y="0.00" width="100" height="7.19" fill="#CC0001"/><rect y="7.14" width="100" height="7.19" fill="#fff"/><rect y="14.29" width="100" height="7.19" fill="#CC0001"/><rect y="21.43" width="100" height="7.19" fill="#fff"/><rect y="28.57" width="100" height="7.19" fill="#CC0001"/><rect y="35.71" width="100" height="7.19" fill="#fff"/><rect y="42.86" width="100" height="7.19" fill="#CC0001"/><rect y="50.00" width="100" height="7.19" fill="#fff"/><rect y="57.14" width="100" height="7.19" fill="#CC0001"/><rect y="64.29" width="100" height="7.19" fill="#fff"/><rect y="71.43" width="100" height="7.19" fill="#CC0001"/><rect y="78.57" width="100" height="7.19" fill="#fff"/><rect y="85.71" width="100" height="7.19" fill="#CC0001"/><rect y="92.86" width="100" height="7.19" fill="#fff"/><rect width="100" height="50" fill="#010066"/><circle cx="38" cy="25" r="15" fill="#FC0"/><circle cx="43" cy="25" r="12" fill="#010066"/><polygon points="69.0,12.0 70.4,19.0 74.6,13.3 72.9,20.2 79.2,16.9 74.6,22.3 81.7,22.1 75.2,25.0 81.7,27.9 74.6,27.7 79.2,33.1 72.9,29.8 74.6,36.7 70.4,31.0 69.0,38.0 67.6,31.0 63.4,36.7 65.1,29.8 58.8,33.1 63.4,27.7 56.3,27.9 62.8,25.0 56.3,22.1 63.4,22.3 58.8,16.9 65.1,20.2 63.4,13.3 67.6,19.0" fill="#FC0"/></svg>',en:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#012169"/><path d="M0 0L100 100M100 0L0 100" stroke="#fff" stroke-width="20"/><path d="M0 0L100 100M100 0L0 100" stroke="#C8102E" stroke-width="8"/><path d="M50 0V100M0 50H100" stroke="#fff" stroke-width="32"/><path d="M50 0V100M0 50H100" stroke="#C8102E" stroke-width="18"/></svg>'};
