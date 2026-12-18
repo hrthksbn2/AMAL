@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="journal-lines-visible-4">
+<meta name="habitrack-build" content="major-settings-access-hold-open-fast-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -43,7 +43,7 @@ input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select
 #ad{touch-action:none;-webkit-user-select:none;user-select:none}
 .hold-orb{position:fixed;z-index:31;left:0;top:0;width:58px;height:58px;padding:0;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--hold-second,var(--c-ad));color:var(--hold-second-ink,var(--on-ad,var(--bg)));box-shadow:0 8px 24px #0003;opacity:0;transform:translate(-50%,-50%) scale(.12);transition:left .82s cubic-bezier(.16,1,.3,1),top .82s cubic-bezier(.16,1,.3,1),transform .82s cubic-bezier(.16,1,.3,1),opacity .38s ease;will-change:left,top,transform;touch-action:none;pointer-events:none}
 .hold-orb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.hold-orb.shown{opacity:1}
+.hold-orb.shown{opacity:1}.hold-orb.opening{transition:left .38s cubic-bezier(.16,1,.3,1),top .38s cubic-bezier(.16,1,.3,1),transform .38s cubic-bezier(.16,1,.3,1),opacity .38s ease}
 .hold-orb.chosen{background:var(--hold-main,var(--c-ad));color:var(--hold-main-ink,var(--on-ad,var(--bg)));border-color:var(--hold-main,var(--ink));box-shadow:0 12px 32px #0005;z-index:32}
 table{border-collapse:separate;border-spacing:0}
 th,td{padding:0;border-bottom:var(--ln) solid var(--tv);border-right:var(--ln) solid var(--tv)}
@@ -62,7 +62,7 @@ td{width:36px;min-width:36px;max-width:36px;height:36px}
 .btn{height:50px;padding:0 24px;border-radius:14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink)}
 .add{width:40px;height:40px;border-radius:50%;padding:0;background:var(--c-ad);color:var(--on-ad,var(--bg));display:grid;place-items:center;cursor:pointer}.add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:var(--c-bar);border-top:var(--ln) solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--c-bar);border-top:var(--ln) solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}#settingsOpen{grid-column:1}#ad{grid-column:2}
 .cell{height:64px;border:0;background:none;display:grid;place-items:center;padding:0;cursor:pointer}
 .gear{width:26px;height:26px;fill:none;stroke:var(--c-st);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bk{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5)}
@@ -346,9 +346,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 
 </main>
 <nav class="bar" aria-label="Dashboard">
-
+<button class="cell" id="settingsOpen" type="button" aria-label="Settings"><svg class="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
 <button class="cell" id="ad"><span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
-
+<span aria-hidden="true"></span>
 </nav>
 <label class="hp" id="hpl" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <div id="stt" hidden><div class="bk"></div>
@@ -828,6 +828,7 @@ function delHabit(){
  save();closeSheet();render()}
 
 document.querySelector("#v").addEventListener("click",e=>{const b=e.target.closest("[data-journal],[data-journal-edit]");if(!b)return;if(b.dataset.journalEdit){openJournal(b.dataset.journalEdit,true);return}openJournal(b.dataset.journal,false)});
+$("#settingsOpen").addEventListener("click",()=>{setStack=[];renderSet();$("#ss").hidden=false});
 $("#journalEdit").addEventListener("click",editJournal);$("#journalSaveYes").addEventListener("click",saveJournal);$("#journalSaveNo").addEventListener("click",()=>{closeJournal();render()});
 let journalTouchX=0,journalTouchY=0;const journalPage=$("#journalPage");journalPage.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;journalTouchX=e.touches[0].clientX;journalTouchY=e.touches[0].clientY},{passive:true});journalPage.addEventListener("touchend",e=>{if(e.changedTouches.length!==1||journalPage.hidden)return;const dx=e.changedTouches[0].clientX-journalTouchX,dy=e.changedTouches[0].clientY-journalTouchY;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;if(activeJournalEditable){const entry=S.journals[activeJournalKey]||{createdAt:new Date().toISOString()};entry.title=$("#journalTitle").value.trim();entry.text=$("#journalText").value;S.journals[activeJournalKey]=entry;save();activeJournalEditable=false}const d=new Date(activeJournalKey+"T00:00:00");d.setDate(d.getDate()+(dx>0?-1:1));openJournal(key(d),false)},{passive:true});
 let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOrigin=null,holdTargets={},holdMoved=false;
@@ -851,12 +852,12 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
   holdTargets=crown(choices);
   const icons={add:IC.add,settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',organize:'<path d="M5 6h14M5 12h14M5 18h14"/>',dashboard:IC.dash,calendar:IC.cal,table:IC.tbl,journal:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>'};
   const labels={add:"Add Habit",settings:"Settings",organize:"Organize Table",dashboard:"Dashboard",calendar:"Calendar",table:"Table",journal:"Add Journal Today"};
-  choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
-  requestAnimationFrame(()=>{Object.keys(holdTargets).forEach(id=>{const b=holdMenu.find(q=>q.dataset.choice===id),p=holdTargets[id];if(b){b.style.left=p.x+"px";b.style.top=p.y+"px"}});updateHoldMenu(x,y)});
+  choices.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="hold-orb shown opening";b.dataset.choice=id;b.setAttribute("aria-label",labels[id]);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';b.style.left=ox+"px";b.style.top=oy+"px";document.body.appendChild(b);holdMenu.push(b)});
+  requestAnimationFrame(()=>{Object.keys(holdTargets).forEach(id=>{const b=holdMenu.find(q=>q.dataset.choice===id),p=holdTargets[id];if(b){b.style.left=p.x+"px";b.style.top=p.y+"px"}});updateHoldMenu(x,y);setTimeout(()=>holdMenu.forEach(b=>b.classList.remove("opening")),420)});
  };
  $("#ad").addEventListener("pointerdown",e=>{if(e.button!==0)return;holdPointer=e.pointerId;holdMoved=false;clearTimeout(addHoldTimer);addHoldTimer=setTimeout(()=>showHoldMenu(e.clientX,e.clientY),320)},{passive:true});
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
- document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="settings"&&pgN==="table"){setStack=[];renderSet();$("#ss").hidden=false}else if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="journal")openJournal(key(new Date()),true);else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="settings"){setStack=[];renderSet();$("#ss").hidden=false}else if(chosen==="organize"&&pgN==="table")enterOrg();else if(chosen==="journal")openJournal(key(new Date()),true);else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
