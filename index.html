@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="element-by-element-settings-2">
+<meta name="habitrack-build" content="element-by-element-settings-3">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -540,8 +540,8 @@ function drag(el,fn){const mv=e=>{const r=el.getBoundingClientRect();fn(Math.min
  el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);mv(e);el.onpointermove=mv});
  el.addEventListener("pointerup",()=>{el.onpointermove=null});
  el.addEventListener("pointercancel",()=>{el.onpointermove=null})}
-drag(pk.firstChild,(x,y)=>{Sv=x;V=1-y;setC()});
-drag(pk.lastChild,x=>{H=x*360;setC()});
+drag(pk.querySelector(".pad"),(x,y)=>{Sv=x;V=1-y;setC()});
+drag(pk.querySelector(".hue"),x=>{H=x*360;setC()});
 function setC(){const x=h2x(H,Sv,V),cc=catOf(pkK);if(cc){cc.col=x;render()}else S.ui.col[pkK]=x;const sw=$("#r-"+pkK+" .swb");if(sw)sw.style.background=x;applyUI();pkUI();save()}
 function openPk(k){
  if(pkK===k){pk.remove();pkK=null;return}
@@ -603,7 +603,7 @@ const SETTING_ELEMENTS={
  "calendar":["kwd","kdn","kct","kfl","kbs","ktd"]
 };
 const FONT_KEYS=new Set(["app","yr","mo","nm","dt","wd","cn","tw","ts","wk","rl","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","jhead","jdate","jtime","jtext","jcl","jcv","jhint"]);
-const OPACITY_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","tk","td","lg","st","bar","hd","cn","tw","ts","wb","wk","rl","dcb","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","kfl","kbs","ktd","jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint","jblank","jwritten","hcb","hcf","dch"]);
+const OPACITY_KEYS=new Set(["app","yr","mo","ar","nm","dt","wd","tk","td","lg","st","bar","hd","ln","cn","tw","ts","wb","wk","rl","dcb","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","kfl","kbs","ktd","jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint","jblank","jwritten","hcb","hcf","dch"]);
 const FONT_OPTIONS=["Plus Jakarta Sans","Inter","Space Grotesk","IBM Plex Mono","Square","TT Octosquares Trial Bold","Symtext"];
 function renderSet(){
  const l=L(),u=S.ui||(S.ui={col:{},sz:{},fonts:{},opacity:{}}),pg=setStack[setStack.length-1]||"";
@@ -612,7 +612,7 @@ function renderSet(){
  const nav=(go,label,val="")=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
  const list=items=>`<div class="nl">${items.join("")}</div>`;
  const labelFor=k=>{const i=EL.findIndex(e=>e[0]===k);return i>=0?l.el[i]:k};
- const elementNav=k=>nav("el:"+k,labelFor(k),[FONT_KEYS.has(k)?"Font":null,EL.find(e=>e[0]===k)?.[2]?"Size":null,OPACITY_KEYS.has(k)?"Opacity":null,"Color"].filter(Boolean).join(" · "));
+ const elementNav=k=>nav("el:"+k,labelFor(k),[FONT_KEYS.has(k)?"Font":null,(EL.find(e=>e[0]===k)?.[2]||k==="ln")?"Size":null,OPACITY_KEYS.has(k)?"Opacity":null,"Color"].filter(Boolean).join(" · "));
  const key=pg.split(":")[1],setting=pg.split(":")[2],isSetting=pg.startsWith("el:")&&["font","size","opacity","color"].includes(setting),isElement=pg.startsWith("el:")&&!isSetting;
  const titles={"":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar","dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar","popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files","hl":l.hl};
  const ttl=isElement?labelFor(key):isSetting?({font:"Font",size:"Size",opacity:"Opacity",color:"Color"}[setting]):(titles[pg]||(pg.startsWith("cat:")?l.ca:l.se));
@@ -643,8 +643,10 @@ function renderSet(){
  else if(isSetting&&EL.some(e=>e[0]===key)){
   const e=EL.find(x=>x[0]===key),d=e[2],a=e[3],b=e[4];
   if(setting==="font")h=`<p class="sub">Choose a font for this element only.</p><div class="fs">${FONT_OPTIONS.map(font=>`<button data-efc="${key}:${font}" aria-pressed="${(u.fonts[key]||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
-  if(setting==="size"&&d)h=`<div class="rw"><div class="rh"><span>Size</span><output>${u.sz[key]||d}px</output></div><div class="sz"><input type="range" min="${a}" max="${b}" step="1" value="${u.sz[key]||d}" data-z="${key}" aria-label="Size"><output>${u.sz[key]||d}px</output></div></div>`;
-  if(setting==="opacity"&&OPACITY_KEYS.has(key))h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${u.opacity[key]!=null?u.opacity[key]:100}" data-opacity="${key}" aria-label="Opacity"><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div></div>`;
+  if(setting==="size"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Thickness</span><output>${u.ln||1}px</output></div><div class="sz"><input type="range" min="0.5" max="4" step="0.5" value="${u.ln||1}" data-z="ln" aria-label="Thickness"><output>${u.ln||1}px</output></div></div>`;
+  else if(setting==="size"&&d)h=`<div class="rw"><div class="rh"><span>Size</span><output>${u.sz[key]||d}px</output></div><div class="sz"><input type="range" min="${a}" max="${b}" step="1" value="${u.sz[key]||d}" data-z="${key}" aria-label="Size"><output>${u.sz[key]||d}px</output></div></div>`;
+  if(setting==="opacity"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.lo!=null?u.lo:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="5" value="${u.lo!=null?u.lo:100}" data-lo="1" aria-label="Opacity"><output>${u.lo!=null?u.lo:100}%</output></div></div>`;
+  else if(setting==="opacity"&&OPACITY_KEYS.has(key))h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${u.opacity[key]!=null?u.opacity[key]:100}" data-opacity="${key}" aria-label="Opacity"><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div></div>`;
   if(setting==="color"){const color=u.col[key]||(key==="holdMain"?(u.col.ad||"#111111"):key==="holdSecond"?"#555555":e[1]?curHex(e[1]):"#555555");h=`<div class="rw" id="r-${key}"><div class="rh"><span>Color</span><button class="swb" data-sw="${key}" style="background:${color}" aria-label="Color"></button></div></div>`;}
  }
  $("#sb").innerHTML=h;
