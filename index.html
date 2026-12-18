@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-titlecase-audit-2">
+<meta name="habitrack-build" content="settings-titlecase-auto-3">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -331,6 +331,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 /* Title Case all visible wording throughout Settings */
 #ss .sheet,#themeDeletePrompt .sheet{text-transform:capitalize}
 #ss input,#ss textarea,#themeDeletePrompt input,#themeDeletePrompt textarea{text-transform:none}
+#ss input::placeholder,#themeDeletePrompt input::placeholder{text-transform:capitalize}
 </style>
 </head>
 <body>
@@ -595,7 +596,7 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
  function overwriteTheme(id){
   const themes=readThemes();let theme=themes.find(t=>t.id===id);if(!theme&&id==="__original__"){theme=originalTheme();themes.unshift(theme)}if(!theme)return;
-  if(!confirm('Overwrite "'+theme.name+'" with the current appearance?'))return;
+  if(!confirm('Overwrite "'+theme.name+'" With The Current Appearance?'))return;
   theme.snapshot=themeSnapshot();theme.updatedAt=Date.now();writeThemes(themes);renderSet();
  }
 const SETTING_ELEMENTS={
