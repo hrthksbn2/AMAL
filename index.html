@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-wiggle-500ms-vibration-toggle-1">
+<meta name="habitrack-build" content="tick-random-wiggle-800ms-starburst-30-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -354,18 +354,19 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 }
 
 
-/* Tick feedback: 50 organic pixel-fire trails, 700ms */
+/* Tick feedback: 30-pixel random star burst, 700ms */
 .tick-burst{position:fixed;left:0;top:0;width:var(--px-size,4px);height:var(--px-size,4px);z-index:50;pointer-events:none;image-rendering:pixelated;will-change:transform,opacity}
 .tick-burst.core{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickCorePop .7s steps(8,end) both}
 .tick-burst.particle{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickParticlePop var(--life,.7s) steps(8,end) both}
-.c.tick-wiggle{animation:tickWiggle .5s ease-in-out}
+.c.tick-wiggle{animation:tickWiggle .8s ease-in-out}
 @keyframes tickWiggle{
-  0%,100%{transform:translateX(0)}
-  15%{transform:translateX(-2px)}
-  32%{transform:translateX(2px)}
-  49%{transform:translateX(-1.6px)}
-  66%{transform:translateX(1.6px)}
-  82%{transform:translateX(-.7px)}
+  0%,100%{transform:translate(0,0)}
+  14%{transform:translate(var(--w1x),var(--w1y))}
+  29%{transform:translate(var(--w2x),var(--w2y))}
+  44%{transform:translate(var(--w3x),var(--w3y))}
+  59%{transform:translate(var(--w4x),var(--w4y))}
+  74%{transform:translate(var(--w5x),var(--w5y))}
+  88%{transform:translate(var(--w6x),var(--w6y))}
 }
 @keyframes tickCorePop{
   0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
@@ -609,25 +610,28 @@ function subtleVibrate(){
 }
 function wiggleTick(target){
  target.classList.remove("tick-wiggle");
+ for(let i=1;i<=6;i++){
+  target.style.setProperty("--w"+i+"x",((Math.random()-.5)*4).toFixed(2)+"px");
+  target.style.setProperty("--w"+i+"y",((Math.random()-.5)*3).toFixed(2)+"px");
+ }
  void target.offsetWidth;
  target.classList.add("tick-wiggle");
- window.setTimeout(()=>target.classList.remove("tick-wiggle"),520);
+ window.setTimeout(()=>{target.classList.remove("tick-wiggle");for(let i=1;i<=6;i++){target.style.removeProperty("--w"+i+"x");target.style.removeProperty("--w"+i+"y")}},820);
 }
 function playTickBurst(target){
  const r=target.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  const color=getComputedStyle(target).getPropertyValue("--c-tk").trim()||getComputedStyle(target).getPropertyValue("--ck").trim()||getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#FF8A1F";
  const add=(cls,size=4)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);el.style.setProperty("--px-size",size+"px");document.body.appendChild(el);window.setTimeout(()=>el.remove(),760)};
  add("core",4);
- for(let i=0;i<50;i++){
-  // Tight ignition at the base, then individual upward trails with gentle sideways flicker.
-  const sx=(Math.random()-.5)*28,sy=5+Math.random()*17;
-  const rise=34+Math.random()*34;
-  const lean=(Math.random()-.5)*48;
-  const flick1=(Math.random()-.5)*12,flick2=(Math.random()-.5)*16,flick3=(Math.random()-.5)*12;
-  const p1x=sx+lean*.22+flick1,p1y=sy-rise*.28;
-  const p2x=sx+lean*.58+flick2,p2y=sy-rise*.61;
-  const p3x=sx+lean*.86+flick3,p3y=sy-rise*.84;
-  const dx=sx+lean+(Math.random()-.5)*10,dy=sy-rise;
+ for(let i=0;i<30;i++){
+  // Random radial star burst: every pixel gets its own angle and travel distance.
+  const angle=Math.random()*Math.PI*2;
+  const distance=30+Math.random()*38;
+  const sx=(Math.random()-.5)*5,sy=(Math.random()-.5)*5;
+  const dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance;
+  const p1x=sx+dx*.28+(Math.random()-.5)*5,p1y=sy+dy*.28+(Math.random()-.5)*5;
+  const p2x=sx+dx*.58+(Math.random()-.5)*7,p2y=sy+dy*.58+(Math.random()-.5)*7;
+  const p3x=sx+dx*.84+(Math.random()-.5)*6,p3y=sy+dy*.84+(Math.random()-.5)*6;
   const size=2.5+Math.random()*3;
   const life=.52+Math.random()*.18,delay=Math.random()*.1;
   const el=document.createElement("i");el.className="tick-burst particle";
