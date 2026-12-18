@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-random-scattered-small-pixel-bubbles-500ms-1">
+<meta name="habitrack-build" content="tick-50-random-small-pixel-bubbles-35px-500ms-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -598,9 +598,9 @@ function playTickBurst(target){
  const color=getComputedStyle(target).getPropertyValue("--c-tk").trim()||getComputedStyle(target).getPropertyValue("--ck").trim()||getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#FF8A1F";
  const add=(cls,dx=0,dy=0,size=4)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);el.style.setProperty("--px-size",size+"px");if(cls==="particle"){el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px")}document.body.appendChild(el);window.setTimeout(()=>el.remove(),520)};
  add("core",0,0,4);
- for(let i=0;i<28;i++){
+ for(let i=0;i<50;i++){
   const angle=Math.random()*Math.PI*2;
-  const radius=24+Math.random()*40;
+  const radius=12+Math.random()*23;
   const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius;
   const size=3+Math.random()*2;
   add("particle",dx,dy,size);
