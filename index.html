@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="element-by-element-settings-6">
+<meta name="habitrack-build" content="element-by-element-settings-7">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -612,7 +612,7 @@ function renderSet(){
  const nav=(go,label,val="")=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
  const list=items=>`<div class="nl">${items.join("")}</div>`;
  const labelFor=k=>{const i=EL.findIndex(e=>e[0]===k);return i>=0?l.el[i]:k};
- const elementNav=k=>nav("el:"+k,labelFor(k),[FONT_KEYS.has(k)?"Font":null,(EL.find(e=>e[0]===k)?.[2]||k==="ln")?"Size":null,OPACITY_KEYS.has(k)?"Opacity":null,"Color"].filter(Boolean).join(" · "));
+ const elementNav=k=>nav("el:"+k,labelFor(k));
  const key=pg.split(":")[1],setting=pg.split(":")[2],isSetting=pg.startsWith("el:")&&["font","size","opacity","color"].includes(setting),isElement=pg.startsWith("el:")&&!isSetting;
  const titles={"":"Settings","ui":"UI","pages":"Pages","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar","dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar","popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files","hl":l.hl};
  const ttl=isElement?labelFor(key):isSetting?({font:"Font",size:"Size",opacity:"Opacity",color:"Color"}[setting]):(titles[pg]||(pg.startsWith("cat:")?l.ca:l.se));
