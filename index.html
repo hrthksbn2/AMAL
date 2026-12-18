@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="settings-titlecase-auto-3">
+<meta name="habitrack-build" content="settings-compact-centered-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -332,6 +332,32 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #ss .sheet,#themeDeletePrompt .sheet{text-transform:capitalize}
 #ss input,#ss textarea,#themeDeletePrompt input,#themeDeletePrompt textarea{text-transform:none}
 #ss input::placeholder,#themeDeletePrompt input::placeholder{text-transform:capitalize}
+/* Compact, balanced Settings navigation */
+#ss .nl,#ss .settings-grid{
+  width:100%;max-width:420px;margin:8px auto 0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;justify-items:stretch;align-items:stretch;
+}
+#ss .nl .nr,#ss .settings-grid .nr{
+  width:100%;min-width:0;min-height:56px;height:auto;aspect-ratio:auto;
+  padding:8px 7px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;text-align:center;
+  white-space:normal;overflow:visible;line-height:1.2;
+  border:1px solid var(--line);border-radius:9px;
+}
+#ss .nl .nr span,#ss .settings-grid .nr span{
+  flex:0 1 auto;min-width:0;max-width:100%;text-align:center;
+  overflow:visible;overflow-wrap:anywhere;word-break:normal;
+}
+#ss .nl .nr em,#ss .settings-grid .nr em{
+  display:block;max-width:100%;text-align:center;overflow-wrap:anywhere;font-size:9px;
+}
+#ss .nl .nr::after,#ss .settings-grid .nr::after{position:static;font-size:13px;line-height:1}
+#ss .nl .nr.lr{flex-direction:column}
+@media(max-width:360px){
+  #ss .nl,#ss .settings-grid{gap:6px}
+  #ss .nl .nr,#ss .settings-grid .nr{padding:7px 5px;min-height:54px;font-size:10px}
+}
 </style>
 </head>
 <body>
