@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="habitrack-build" content="element-by-element-settings-7">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="habitrack-build" content="settings-zoom-clipboard-8">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -514,7 +514,7 @@ function h2x(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.
 function x2h(x){const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,mx?d/mx:0,mx]}
 const pk=document.createElement("div");
 pk.innerHTML='<div class="pk-label">Saturation / Brightness</div><div class="pad"><i class="knob"></i></div><div class="pk-label">Hue</div><div class="hue"><i class="knob"></i></div><div class="pk-cc"><label for="pkCC">CC</label><input id="pkCC" type="text" maxlength="7" value="#000000" aria-label="Color code"></div>';
-let pkK=null,H=0,Sv=0,V=0,clipC=null,clipS=null;
+let pkK=null,H=0,Sv=0,V=0,clipC=null,clipS=null,clipO=null;
 const DEFCATS=[{id:"deen",n:"Deen",col:"#17A05D"},{id:"work",n:"Work",col:"#2B50FF"},{id:"music",n:"Music",col:"#7B4DFF"},{id:"photo",n:"Photography / Videography",col:"#E23D8C"},{id:"arts",n:"Arts",col:"#FF8A1F"},{id:"health",n:"Health",col:"#111111"}];
 const CATCOL=["#FF8A1F","#2B50FF","#17A05D","#E23D8C","#7B4DFF","#111111"];
 const catOf=k=>typeof k==="string"&&k.startsWith("cat_")?(S.cats.find(c=>"cat_"+c.id===k)||null):null;
@@ -639,15 +639,15 @@ function renderSet(){
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div>${rowHTML("tk")}`;
  else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span><em>${(c.subs||[]).length}</em></button>`)):`<p class="sub">${l.c0}</p>`;
  else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div><div class="sz"><button class="mb" data-cp="cat_${c.id}">${l.cp}</button><button class="mb" data-ps="cat_${c.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(c.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(c.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${c.id}:${x.id}" aria-label="${l.dc}">×</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${c.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${c.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`:"";}
- else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font",u.fonts[key]||"Plus Jakarta Sans"));if(d)available.push(nav("el:"+key+":size","Size",(u.sz[key]||d)+"px"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity",(u.opacity[key]!=null?u.opacity[key]:100)+"%"));available.push(nav("el:"+key+":color","Color",u.col[key]||""));h=list(available);}
+ else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font"));if(d)available.push(nav("el:"+key+":size","Size"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity"));available.push(nav("el:"+key+":color","Color"));h=list(available);}
  else if(isSetting&&EL.some(e=>e[0]===key)){
   const e=EL.find(x=>x[0]===key),d=e[2],a=e[3],b=e[4];
-  if(setting==="font")h=`<p class="sub">Choose a font for this element only.</p><div class="fs">${FONT_OPTIONS.map(font=>`<button data-efc="${key}:${font}" aria-pressed="${(u.fonts[key]||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
-  if(setting==="size"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Thickness</span><output>${u.ln||1}px</output></div><div class="sz"><input type="range" min="0.5" max="4" step="0.5" value="${u.ln||1}" data-z="ln" aria-label="Thickness"><output>${u.ln||1}px</output></div></div>`;
-  else if(setting==="size"&&d)h=`<div class="rw"><div class="rh"><span>Size</span><output>${u.sz[key]||d}px</output></div><div class="sz"><input type="range" min="${a}" max="${b}" step="1" value="${u.sz[key]||d}" data-z="${key}" aria-label="Size"><output>${u.sz[key]||d}px</output></div></div>`;
-  if(setting==="opacity"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.lo!=null?u.lo:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="5" value="${u.lo!=null?u.lo:100}" data-lo="1" aria-label="Opacity"><output>${u.lo!=null?u.lo:100}%</output></div></div>`;
-  else if(setting==="opacity"&&OPACITY_KEYS.has(key))h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${u.opacity[key]!=null?u.opacity[key]:100}" data-opacity="${key}" aria-label="Opacity"><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div></div>`;
-  if(setting==="color"){const color=u.col[key]||(key==="holdMain"?(u.col.ad||"#111111"):key==="holdSecond"?"#555555":e[1]?curHex(e[1]):"#555555");h=`<div class="rw" id="r-${key}"><div class="rh"><span>Color</span><button class="swb" data-sw="${key}" style="background:${color}" aria-label="Color"></button></div></div>`;}
+  if(setting==="font")h=`<div class="fs">${FONT_OPTIONS.map(font=>`<button data-efc="${key}:${font}" aria-pressed="${(u.fonts[key]||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
+  if(setting==="size"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Thickness</span><output>${u.ln||1}px</output></div><div class="sz"><input type="range" min="0.5" max="4" step="0.5" value="${u.ln||1}" data-z="ln" aria-label="Thickness"><output>${u.ln||1}px</output></div><div class="sz"><button class="mb" data-szc="ln">${l.cps}</button><button class="mb" data-szp="ln" ${clipS!=null?"":"disabled"}><span class="szv">${clipS!=null?clipS+"px":""}</span>${l.pss}</button></div></div>`;
+  else if(setting==="size"&&d)h=`<div class="rw"><div class="rh"><span>Size</span><output>${u.sz[key]||d}px</output></div><div class="sz"><input type="range" min="${a}" max="${b}" step="1" value="${u.sz[key]||d}" data-z="${key}" aria-label="Size"><output>${u.sz[key]||d}px</output></div><div class="sz"><button class="mb" data-szc="${key}">${l.cps}</button><button class="mb" data-szp="${key}" ${clipS!=null?"":"disabled"}><span class="szv">${clipS!=null?clipS+"px":""}</span>${l.pss}</button></div></div>`;
+  if(setting==="opacity"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.lo!=null?u.lo:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="5" value="${u.lo!=null?u.lo:100}" data-lo="1" aria-label="Opacity"><output>${u.lo!=null?u.lo:100}%</output></div><div class="sz"><button class="mb" data-ocp="ln">${l.cp}</button><button class="mb" data-ops="ln" ${clipO!=null?"":"disabled"}>${l.ps}</button></div></div>`;
+  else if(setting==="opacity"&&OPACITY_KEYS.has(key))h=`<div class="rw"><div class="rh"><span>Opacity</span><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${u.opacity[key]!=null?u.opacity[key]:100}" data-opacity="${key}" aria-label="Opacity"><output>${u.opacity[key]!=null?u.opacity[key]:100}%</output></div><div class="sz"><button class="mb" data-ocp="${key}">${l.cp}</button><button class="mb" data-ops="${key}" ${clipO!=null?"":"disabled"}>${l.ps}</button></div></div>`;
+  if(setting==="color"){const color=u.col[key]||(key==="holdMain"?(u.col.ad||"#111111"):key==="holdSecond"?"#555555":e[1]?curHex(e[1]):"#555555");h=`<div class="rw" id="r-${key}"><div class="rh"><span>Color</span><button class="swb" data-sw="${key}" style="background:${color}" aria-label="Color"></button><button class="mb" data-cp="${key}">${l.cp}</button><button class="mb" data-ps="${key}" ${clipC?"":"disabled"}><i style="background:${clipC||"transparent"}"></i>${l.ps}</button></div></div>`;}
  }
  $("#sb").innerHTML=h;
  if(setting==="color"&&EL.some(e=>e[0]===key))openPk(key);
@@ -828,20 +828,8 @@ $("#v").addEventListener("pointerdown",e=>{
  addEventListener("pointermove",chk);addEventListener("pointerup",off);addEventListener("pointercancel",off)});
 document.addEventListener("touchmove",ev=>{if(dragging)ev.preventDefault()},{passive:false});
 // iOS Safari pinch policy: disable zoom on Dashboard, Calendar and Journal only.
-const viewportMeta = document.querySelector('meta[name="viewport"]');
-function pinchDisabledNow(){return pgN==="dash"||pgN==="cal"||!$("#journalPage").hidden}
-function applyPinchPolicy(){
-  if(!viewportMeta)return;
-  viewportMeta.setAttribute("content",pinchDisabledNow()
-    ?"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-    :"width=device-width, initial-scale=1, viewport-fit=cover");
-}
-const blockSafariPinch = ev => {if(pinchDisabledNow())ev.preventDefault()};
-document.addEventListener("gesturestart",blockSafariPinch,{capture:true,passive:false});
-document.addEventListener("gesturechange",blockSafariPinch,{capture:true,passive:false});
-document.addEventListener("gestureend",blockSafariPinch,{capture:true,passive:false});
-document.addEventListener("touchmove",ev=>{if(pinchDisabledNow()&&ev.touches&&ev.touches.length>1)ev.preventDefault()},{capture:true,passive:false});
-applyPinchPolicy();
+const viewportMeta=document.querySelector('meta[name="viewport"]');if(viewportMeta)viewportMeta.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+const blockSafariPinch=ev=>ev.preventDefault();document.addEventListener("gesturestart",blockSafariPinch,{capture:true,passive:false});document.addEventListener("gesturechange",blockSafariPinch,{capture:true,passive:false});document.addEventListener("gestureend",blockSafariPinch,{capture:true,passive:false});document.addEventListener("touchmove",ev=>{if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{capture:true,passive:false});
 $("#ssl").addEventListener("input",e=>{const c=S.cats.find(x=>x.id===sCat),s=c&&(c.subs||[]).find(x=>x.id===sSub);if(!s)return;s.s=+e.target.value;$("#sso").textContent=s.s+"%";save();render();const p=$("#sp [aria-pressed=true]");if(p)p.style.background=mixc(c.col,s.s)});
 function openSheet(id){
  const l=L(),h=S.habits.find(x=>x.id===id);
@@ -898,7 +886,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tdelete],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tdelete],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#lg,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){for(const k of ["bb","bb b2"]){const b=document.createElement("i");b.className=k;t.appendChild(b);setTimeout(()=>b.remove(),950)}clearTimeout(t._pf);t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");t._pf=setTimeout(()=>t.classList.remove("pf"),900);buzz()}save();renderStats();return}
@@ -938,10 +926,12 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  if(d.ac){S.cats.push({id:uid(),n:L().nc,col:CATCOL[S.cats.length%CATCOL.length]});save();render();renderSet();return}
  if(d.cd){if(t.dataset.arm){S.cats=S.cats.filter(c=>c.id!==d.cd);setStack=setStack.filter(x=>x!=="cat:"+d.cd);save();render();renderSet();return}t.dataset.arm=1;t.textContent=L().dc;return}
  if(d.au){delete S.ui.col.tk;$("#r-tk .swb").style.background=tkbg();if(pkK==="tk"){[H,Sv,V]=x2h(tk0());pkUI()}applyUI();save();return}
- if(d.szc){const e=EL.find(x=>x[0]===d.szc);clipS=S.ui.sz[d.szc]||e[2];document.querySelectorAll("[data-szp]").forEach(b=>{b.disabled=false;b.querySelector(".szv").textContent=clipS+"px"});return}
- if(d.szp){if(clipS==null)return;const e=EL.find(x=>x[0]===d.szp),v=Math.max(e[3],Math.min(e[4],clipS)),r=$("#r-"+d.szp),i=r&&r.querySelector("[data-z]");S.ui.sz[d.szp]=v;if(i){i.value=v;i.nextElementSibling.textContent=v+"px"}applyUI();save();return}
- if(d.cp){clipC=catOf(d.cp)?catOf(d.cp).col:S.ui.col[d.cp]||(d.cp==="tk"?tk0():curHex(EL.find(e=>e[0]===d.cp)[1]));document.querySelectorAll("[data-ps]").forEach(b=>{b.disabled=false;b.querySelector("i").style.background=clipC});return}
- if(d.ps){if(!clipC)return;if(catOf(d.ps)){catOf(d.ps).col=clipC;render()}else S.ui.col[d.ps]=clipC;$("#r-"+d.ps+" .swb").style.background=clipC;if(pkK===d.ps){[H,Sv,V]=x2h(clipC);pkUI()}applyUI();save();return}
+ if(d.szc){const e=EL.find(x=>x[0]===d.szc);clipS=d.szc==="ln"?(S.ui.ln||1):(S.ui.sz[d.szc]||e[2]);document.querySelectorAll("[data-szp]").forEach(b=>{b.disabled=false;const v=b.querySelector(".szv");if(v)v.textContent=clipS+"px"});return}
+ if(d.szp){if(clipS==null)return;const e=EL.find(x=>x[0]===d.szp),v=d.szp==="ln"?Math.max(.5,Math.min(4,clipS)):Math.max(e[3],Math.min(e[4],clipS)),i=$("#sb [data-z]");if(d.szp==="ln")S.ui.ln=v;else S.ui.sz[d.szp]=v;if(i){i.value=v;i.nextElementSibling.textContent=v+"px"}applyUI();save();return}
+ if(d.ocp){clipO=d.ocp==="ln"?(S.ui.lo!=null?S.ui.lo:100):(S.ui.opacity[d.ocp]!=null?S.ui.opacity[d.ocp]:100);document.querySelectorAll("[data-ops]").forEach(b=>b.disabled=false);return}
+if(d.ops){if(clipO==null)return;const k=d.ops,v=Math.max(0,Math.min(100,clipO));if(k==="ln")S.ui.lo=v;else{S.ui.opacity=S.ui.opacity||{};S.ui.opacity[k]=v}const input=$("#sb [data-lo]")||$("#sb [data-opacity]");if(input){input.value=v;input.nextElementSibling.textContent=v+"%"}applyUI();save();return}
+if(d.cp){const e=EL.find(x=>x[0]===d.cp);clipC=catOf(d.cp)?catOf(d.cp).col:S.ui.col[d.cp]||(d.cp==="tk"?tk0():e?curHex(e[1]):"#555555");document.querySelectorAll("[data-ps]").forEach(b=>{b.disabled=false;const i=b.querySelector("i");if(i)i.style.background=clipC});return}
+ if(d.ps){if(!clipC)return;if(catOf(d.ps)){catOf(d.ps).col=clipC;render()}else S.ui.col[d.ps]=clipC;const sw=$("#r-"+d.ps+" .swb");if(sw)sw.style.background=clipC;if(pkK===d.ps){[H,Sv,V]=x2h(clipC);pkUI()}applyUI();save();return}
  if(d.efc){const q=d.efc.split(":"),id=q.shift(),font=q.join(":");S.ui.fonts=S.ui.fonts||{};S.ui.fonts[id]=font;applyUI();save();renderSet();return}
  if(d.fc){const q=d.fc.split(":"),id=q.shift(),font=q.join(":");S.ui.fonts=S.ui.fonts||{};S.ui.fonts[id]=font;applyUI();save();renderSet();return}
  if(d.f){S.ui.font=d.f;applyUI();save();document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===d.f));return}
