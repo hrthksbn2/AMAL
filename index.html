@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-calendar-home-navigation-fix-1">
+<meta name="habitrack-build" content="settings-language-no-duplicate-flag-and-all-controls-animation-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -359,6 +359,10 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
   #ss .nl .nr,#ss .settings-grid .nr{padding:7px 5px;min-height:54px;font-size:10px}
 }
 
+/* Every interactive control inside Settings gets the same tap feedback */
+#ss .settings-tap{animation:settingsTap .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes settingsTap{0%{transform:scale(1)}38%{transform:scale(.95)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#ss .settings-tap{animation:none}}
 /* Subtle feedback whenever an option is tapped */
 button.option-tap{animation:optionTap .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes optionTap{0%{transform:scale(1)}42%{transform:scale(.94)}100%{transform:scale(1)}}
@@ -667,7 +671,7 @@ function renderSet(){
  else if(pg==="popup")h=list([nav("popup:main","Main / Selected bubble"),nav("popup:secondary","Other bubbles")]);
  else if(pg==="popup:main"||pg==="popup:secondary"){const k=pg==="popup:main"?"holdMain":"holdSecond",v=u.col[k]||(k==="holdMain"?(u.col.ad||"#111111"):"#555555");h=`<div class="rw" id="r-${k}"><div class="rh"><span>Color</span><button class="swb" data-sw="${k}" style="background:${v}" aria-label="Color"></button></div></div>`;}
  else if(pg==="themes")h=renderThemes();
- else if(pg==="system")h=list([nav("system:lang",l.lg,flag(S.lang==="ms"?"ms":"en","sm")),nav("system:backup","Backup Files"),`<button class="nr" id="rs" type="button">Reset To Default</button>`]);
+ else if(pg==="system")h=list([nav("system:lang",l.lg),nav("system:backup","Backup Files"),`<button class="nr" id="rs" type="button">Reset To Default</button>`]);
  else if(pg==="system:backup")h="";
  else if(pg==="system:lang")h=list([["en","English"],["ms","Bahasa Melayu"]].map(x=>`<button class="nr lr" data-lang="${x[0]}" aria-pressed="${(S.lang==="ms")===(x[0]==="ms")}">${flag(x[0])}<span>${x[1]}</span></button>`));
  else if(pg==="hl")h=`<div class="hl-settings ${u.hcards===false?"off":""}"><p class="lb">${l.ym}</p><div class="fs">${["l","c","r"].map(v=>`<button data-ymv="${v}" aria-pressed="${u.hl.ym===v}">${l["p"+v.toUpperCase()]}</button>`).join("")}</div><div class="slots">${u.hc.map(id=>`<span>${HCODE[id]}</span>`).join("")}</div>${u.hc.map((cu,i)=>`<div class="rw"><div class="rh"><span>${i+1} · ${l["n_"+cu]}</span></div><div class="fs sl2">${HC.map(id=>`<button data-hs="${i}:${id}" aria-pressed="${cu===id}">${l["s_"+id]}</button>`).join("")}</div></div>`).join("")}</div>`;
@@ -922,7 +926,11 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointermove",e=>{if(holdPointer!==e.pointerId)return;if(holdMenu.length){e.preventDefault();updateHoldMenu(e.clientX,e.clientY)}},{passive:false});
  document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="settings"){setStack=[];renderSet();$("#ss").hidden=false}else if(chosen==="organize"){if(pgN!=="table")setPage("table");enterOrg()}else if(chosen==="journal")openJournal(key(new Date()),true);else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
- document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled||b.classList.contains("c")||b.classList.contains("hold-orb")||b.classList.contains("jcell"))return;b.classList.remove("option-tap");void b.offsetWidth;b.classList.add("option-tap");b.addEventListener("animationend",()=>b.classList.remove("option-tap"),{once:true})},true);
+ const settingsTapTarget=e=>e.target.closest("#ss button:not(:disabled),#ss input[type=range]:not(:disabled),#ss input[type=checkbox]:not(:disabled),#ss input[type=radio]:not(:disabled),#ss [role=button]");
+const animateSettingsTap=e=>{const el=settingsTapTarget(e);if(!el)return;el.classList.remove("settings-tap");void el.offsetWidth;el.classList.add("settings-tap");el.addEventListener("animationend",()=>el.classList.remove("settings-tap"),{once:true})};
+document.addEventListener("pointerdown",animateSettingsTap,true);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){animateSettingsTap(e)}},true);
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled||b.classList.contains("c")||b.classList.contains("hold-orb")||b.classList.contains("jcell"))return;b.classList.remove("option-tap");void b.offsetWidth;b.classList.add("option-tap");b.addEventListener("animationend",()=>b.classList.remove("option-tap"),{once:true})},true);
  document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
  const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tdelete],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
