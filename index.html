@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-pixel-bubble-pop-500ms-1">
+<meta name="habitrack-build" content="tick-visible-pixel-bubble-burst-500ms-1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -354,15 +354,22 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 }
 
 
-/* Tick feedback: restrained 8-bit pixel bubble pop, 500ms */
-.c.pf::before{animation:tickPixelBubble .5s steps(5,end) both;will-change:transform,box-shadow}
-@keyframes tickPixelBubble{
-  0%{transform:translate(-50%,-50%) scale(.62);box-shadow:0 0 0 0 transparent}
-  28%{transform:translate(-50%,-50%) scale(1.18);box-shadow:4px 0 0 0 var(--c-tk,var(--ck,var(--ink))),-4px 0 0 0 var(--c-tk,var(--ck,var(--ink))),0 4px 0 0 var(--c-tk,var(--ck,var(--ink))),0 -4px 0 0 var(--c-tk,var(--ck,var(--ink))),4px -4px 0 0 var(--c-tk,var(--ck,var(--ink))),-4px 4px 0 0 var(--c-tk,var(--ck,var(--ink)))}
-  66%{transform:translate(-50%,-50%) scale(1.08);box-shadow:5px 0 0 -1px transparent,-5px 0 0 -1px transparent,0 5px 0 -1px transparent,0 -5px 0 -1px transparent,5px -5px 0 -1px transparent,-5px 5px 0 -1px transparent}
-  100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 transparent}
+/* Tick feedback: visible pixel bubble burst escapes the cell, 500ms */
+.tick-burst{position:fixed;left:0;top:0;width:8px;height:8px;z-index:50;pointer-events:none;image-rendering:pixelated;will-change:transform,opacity}
+.tick-burst.core{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickCorePop .5s steps(6,end) both}
+.tick-burst.particle{background:var(--tick-pop,var(--c-tk,var(--ck,var(--ac))));animation:tickParticlePop .5s steps(6,end) both}
+@keyframes tickCorePop{
+  0%{transform:translate(-50%,-50%) scale(.35);opacity:0}
+  18%{transform:translate(-50%,-50%) scale(1.35);opacity:1;box-shadow:8px 0 0 0 var(--tick-pop),-8px 0 0 0 var(--tick-pop),0 8px 0 0 var(--tick-pop),0 -8px 0 0 var(--tick-pop),8px 8px 0 0 var(--tick-pop),-8px -8px 0 0 var(--tick-pop),8px -8px 0 0 var(--tick-pop),-8px 8px 0 0 var(--tick-pop)}
+  55%{transform:translate(-50%,-50%) scale(1.8);opacity:.9;box-shadow:12px 0 0 0 var(--tick-pop),-12px 0 0 0 var(--tick-pop),0 12px 0 0 var(--tick-pop),0 -12px 0 0 var(--tick-pop),12px 12px 0 0 var(--tick-pop),-12px -12px 0 0 var(--tick-pop),12px -12px 0 0 var(--tick-pop),-12px 12px 0 0 var(--tick-pop)}
+  100%{transform:translate(-50%,-50%) scale(2.2);opacity:0;box-shadow:16px 0 0 -2px var(--tick-pop),-16px 0 0 -2px var(--tick-pop),0 16px 0 -2px var(--tick-pop),0 -16px 0 -2px var(--tick-pop),16px 16px 0 -2px var(--tick-pop),-16px -16px 0 -2px var(--tick-pop),16px -16px 0 -2px var(--tick-pop),-16px 16px 0 -2px var(--tick-pop)}
 }
-
+@keyframes tickParticlePop{
+  0%{transform:translate(-50%,-50%) translate(0,0) scale(.4);opacity:0}
+  18%{opacity:1}
+  72%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.35);opacity:1}
+  100%{transform:translate(-50%,-50%) translate(calc(var(--dx)*1.22),calc(var(--dy)*1.22)) scale(.7);opacity:0}
+}
 </style>
 </head>
 <body>
@@ -586,6 +593,13 @@ function openPk(k){
  const saved=cc?cc.col:S.ui.col[k];if(saved&&/^#[0-9a-fA-F]{6}$/.test(saved)){[H,Sv,V]=x2h(saved)}else{H=Math.random()*360;Sv=1;V=.5}pkUI()}
 pk.addEventListener("change",e=>{if(e.target.id!=="pkCC")return;const v=e.target.value.trim();if(/^#?[0-9a-fA-F]{6}$/.test(v)){[H,Sv,V]=x2h(v.startsWith("#")?v:"#"+v);setC()}else pkUI()});
 let pixelAudio=null;
+function playTickBurst(target){
+ const r=target.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ const color=getComputedStyle(target).getPropertyValue("--c-tk").trim()||getComputedStyle(target).getPropertyValue("--ck").trim()||getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#FF8A1F";
+ const add=(cls,dx=0,dy=0)=>{const el=document.createElement("i");el.className="tick-burst "+cls;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--tick-pop",color);if(cls==="particle"){el.style.setProperty("--dx",dx+"px");el.style.setProperty("--dy",dy+"px")}document.body.appendChild(el);window.setTimeout(()=>el.remove(),520)};
+ add("core");
+ [[0,-29],[21,-21],[29,0],[21,21],[0,29],[-21,21],[-29,0],[-21,-21],[0,-42],[42,0],[0,42],[-42,0]].forEach(([dx,dy])=>add("particle",dx,dy));
+}
 function pixelTick(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -954,7 +968,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  const t=e.target.closest("[data-t],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],[data-tproceed],[data-tno],[data-tyes],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
-  t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){t.classList.remove("pf");void t.offsetWidth;t.classList.add("pf");window.setTimeout(()=>t.classList.remove("pf"),500);pixelTick()}save();renderStats();return}
+  t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";if(i<0){playTickBurst(t);pixelTick()}save();renderStats();return}
  if(d.ts){S.ui.tick=d.ts;applyUI();save();document.querySelectorAll("[data-ts]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ts===d.ts));return}
  if(d.go){setStack.push(d.go);renderSet();$("#ss .sheet").scrollTop=0;return}
  if(d.bk){setStack.pop();renderSet();return}
