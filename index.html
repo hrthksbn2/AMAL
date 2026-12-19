@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-date-editable-calendar-inline-scroll-wheels-49">
+<meta name="habitrack-build" content="wake-sleep-chronological-disabled-wheel-options-50">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -265,7 +265,7 @@ th.dg{z-index:7}
 .tswheel:before{content:"";position:absolute;z-index:1;left:0;right:0;top:42px;height:42px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);pointer-events:none;opacity:.28}
 .tswheel-track{display:flex;flex-direction:column;padding:42px 0}
 .tswheel-item{height:42px;flex:0 0 42px;display:grid;place-items:center;font-size:24px;font-weight:500;scroll-snap-align:center;scroll-snap-stop:always;opacity:.38}
-.tswheel-item.active{opacity:1}
+.tswheel-item.active{opacity:1}.tswheel-item.disabled{opacity:.12}
 #tsHourWheel{width:88px}#tsMinuteWheel{width:72px}
 .ap{display:flex;justify-content:center;gap:10px;margin:0 0 16px}
 .ap button{height:34px;min-width:76px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:none;color:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -823,6 +823,13 @@ function tsWheelMarkup(kind,value){
 function tsWheelMark(kind,value){
  const track=$("#"+(kind==="hour"?"tsHourTrack":"tsMinuteTrack"));
  track.querySelectorAll(".tswheel-item").forEach(el=>{const active=+el.dataset.value===value;el.classList.toggle("active",active)});
+ tsRefreshWheelValidity();
+}
+function tsValidAt(h,m,ap=tsAp,date=tsBaseDate){return tsPrevStamp===null||tsStamp(date,h%12+(ap==="pm"?12:0),m)>tsPrevStamp}
+function tsRefreshWheelValidity(){
+ const hourTrack=$("#tsHourTrack"),minuteTrack=$("#tsMinuteTrack");if(!hourTrack||!minuteTrack||!tsBaseDate)return;
+ hourTrack.querySelectorAll(".tswheel-item").forEach(el=>{const h=+el.dataset.value,valid=Array.from({length:60},(_,m)=>m).some(m=>tsValidAt(h,m));el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
+ minuteTrack.querySelectorAll(".tswheel-item").forEach(el=>{const m=+el.dataset.value,valid=tsValidAt(tsHour,m);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
 }
 function tsPredecessor(){
  const wanted=tsW==="w"?"s":"w";let best=null;
@@ -835,29 +842,32 @@ function tsPredecessor(){
 }
 function tsCandidate(){return tsStamp(tsBaseDate,tsHour%12+(tsAp==="pm"?12:0),tsMinute)}
 function syncAp(){
- const candidate=tsCandidate();
  document.querySelectorAll("[data-ap]").forEach(b=>{
   b.setAttribute("aria-pressed",b.dataset.ap===tsAp);
-  const stamp=tsStamp(tsBaseDate,tsHour%12+(b.dataset.ap==="pm"?12:0),tsMinute);
-  b.disabled=tsPrevStamp!==null&&stamp<=tsPrevStamp;
+  b.disabled=!tsValidAt(tsHour,tsMinute,b.dataset.ap);
  });
+ tsRefreshWheelValidity();
 }
 function tsSetDateDelta(n){tsBaseDate.setDate(tsBaseDate.getDate()+n);tsDateRefresh()}
 function tsProcessHourScroll(nextIndex){
  const delta=nextIndex-tsHourWheelIndex;if(!delta)return;
  const dir=Math.sign(delta),steps=Math.abs(delta);
  for(let n=0;n<steps;n++){
-  const prev=tsHour,idx=tsHourWheelIndex+dir,now=((idx%12)+12)%12+1;
-  if(dir>0&&prev===11&&now===12){if(tsAp==="pm")tsSetDateDelta(1);tsAp=tsAp==="am"?"pm":"am"}
-  else if(dir<0&&prev===12&&now===11){if(tsAp==="am")tsSetDateDelta(-1);tsAp=tsAp==="am"?"pm":"am"}
-  tsHour=now;tsHourWheelIndex=idx;
+  const prev=tsHour,idx=tsHourWheelIndex+dir,now=((idx%12)+12)%12+1,nextDate=new Date(tsBaseDate);let nextAp=tsAp;
+  if(dir>0&&prev===11&&now===12){if(nextAp==="pm")nextDate.setDate(nextDate.getDate()+1);nextAp=nextAp==="am"?"pm":"am"}
+  else if(dir<0&&prev===12&&now===11){if(nextAp==="am")nextDate.setDate(nextDate.getDate()-1);nextAp=nextAp==="am"?"pm":"am"}
+  const valid=tsPrevStamp===null||Array.from({length:60},(_,m)=>m).some(m=>tsStamp(nextDate,now%12+(nextAp==="pm"?12:0),m)>tsPrevStamp);
+  if(!valid){tsWheelLock=true;$("#tsHourWheel").scrollTop(tsHourWheelIndex*42);tsWheelLock=false;break}
+  tsBaseDate=nextDate;tsAp=nextAp;tsHour=now;tsHourWheelIndex=idx;
  }
  const total=12;if(tsHourWheelIndex<total||tsHourWheelIndex>=total*4){const idx=total*2+tsHour-1;tsHourWheelIndex=idx;tsWheelLock=true;$("#tsHourWheel").scrollTop(idx*42);tsWheelLock=false}
- tsWheelMark("hour",tsHour);syncAp();
+ tsWheelMark("hour",tsHour);tsDateRefresh();syncAp();
 }
 function tsProcessMinuteScroll(nextIndex){
  const delta=nextIndex-tsMinuteWheelIndex;if(!delta)return;
- tsMinute=(((nextIndex%60)+60)%60);tsMinuteWheelIndex=nextIndex;
+ const nextMinute=((nextIndex%60)+60)%60;
+ if(!tsValidAt(tsHour,nextMinute)){tsWheelLock=true;$("#tsMinuteWheel").scrollTop(tsMinuteWheelIndex*42);tsWheelLock=false;return}
+ tsMinute=nextMinute;tsMinuteWheelIndex=nextIndex;
  if(tsMinuteWheelIndex<60||tsMinuteWheelIndex>=240){const idx=120+tsMinute;tsMinuteWheelIndex=idx;tsWheelLock=true;$("#tsMinuteWheel").scrollTop(idx*42);tsWheelLock=false}
  tsWheelMark("minute",tsMinute);syncAp();
 }
