@@ -844,7 +844,7 @@ function syncAp(){
 function tsSetDateDelta(n){tsBaseDate.setDate(tsBaseDate.getDate()+n);tsDateRefresh()}
 function tsProcessHourScroll(nextIndex){
  const delta=nextIndex-tsHourWheelIndex;if(!delta)return;
- const dir=Math.sign(delta),steps=Math.min(Math.abs(delta),24);
+ const dir=Math.sign(delta),steps=Math.abs(delta);
  for(let n=0;n<steps;n++){
   const prev=tsHour,idx=tsHourWheelIndex+dir,now=((idx%12)+12)%12+1;
   if(dir>0&&prev===11&&now===12){if(tsAp==="pm")tsSetDateDelta(1);tsAp=tsAp==="am"?"pm":"am"}
