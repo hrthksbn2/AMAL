@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-time-cells-direct-click-binding-fix-64">
+<meta name="habitrack-build" content="wake-sleep-modal-undefined-function-reference-fixed-65">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -807,19 +807,19 @@ function renderSet(){
  if(setting==="color"&&EL.some(e=>e[0]===key))openPk(key);
  if(pg==="popup:main"||pg==="popup:secondary")openPk(pg==="popup:main"?"holdMain":"holdSecond");
 }$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const op=e.target.dataset.opacity;if(op){S.ui.opacity=S.ui.opacity||{};S.ui.opacity[op]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
-let tsW=null,tsK=null,tsOriginalK=null,tsBaseDate=null,tsHour=6,tsMinute=0,tsAp="am",tsPrevStamp=null;
+let tsW=null,tsK=null,tsOriginalK=null,tsBaseDate=null,tsHour=6,tsMinute=0,tsAp="am";
+function syncAp(){document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ap===tsAp)))}
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
 function tsDateRefresh(){$("#tsDateLabel").textContent=tsDateLabel(tsBaseDate);$("#tsDatePicker").value=tsDateKey(tsBaseDate)}
- $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsPrevStamp=tsPredecessor();tsDateRefresh();syncAp();$("#tsErr").textContent=""});
+ $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsDateRefresh();$("#tsErr").textContent=""});
 function openTime(w,k){
  const l=L(),entry=S.tm[k]||{},t=entry[w];tsW=w;tsK=k;tsOriginalK=k;
  const p=(entry[w+"Date"]||k).split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
  let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
  $("#tsHourInput").value=String(tsHour);$("#tsMinuteInput").value=p2(tsMinute);
- tsPrevStamp=tsPredecessor();
  tsDateRefresh();$("#tsErr").textContent="";
  $("#tsT").textContent=w==="w"?l.tmw:l.tms;
  $("#tsv").textContent=l.save;$("#tcl").textContent=l.tcl;$("#tcn").textContent=l.cx;$("#tcl").hidden=!t;
