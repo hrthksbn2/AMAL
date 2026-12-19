@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-inline-scroll-wheels-am-pm-date-rollover-chronology-48">
+<meta name="habitrack-build" content="wake-sleep-date-editable-calendar-inline-scroll-wheels-49">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -257,7 +257,7 @@ th.dg{z-index:7}
 .tmb:disabled{opacity:.25;cursor:default}
 .tmb:empty::before{content:"+";opacity:.3;font-size:12px}
 .org .tmb{pointer-events:none}
-.tsdate{font-size:14px;font-weight:600;letter-spacing:.02em;margin:0 0 12px;text-align:center}
+.tsdate{position:relative;display:block;width:max-content;max-width:100%;font:600 14px inherit;letter-spacing:.02em;margin:0 auto 12px;text-align:center;color:var(--ink);background:transparent;border:0;padding:4px 10px;cursor:pointer}.tsdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .tpk{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 12px}
 .tpk b{font-size:26px;font-weight:500}
 .tswheel{position:relative;width:76px;height:126px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);touch-action:pan-y}
@@ -430,7 +430,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div id="tsh" hidden><div class="bk"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tsT">
 <h2 id="tsT"></h2>
-<div class="tsdate" id="tsDate"></div>
+<button class="tsdate" id="tsDate" type="button"><span id="tsDateLabel"></span><input type="date" id="tsDatePicker" aria-label="Change date"></button>
 <div class="tpk"><div class="tswheel" id="tsHourWheel" aria-label="Hour" role="listbox"><div class="tswheel-track" id="tsHourTrack"></div></div><b>:</b><div class="tswheel" id="tsMinuteWheel" aria-label="Minute" role="listbox"><div class="tswheel-track" id="tsMinuteTrack"></div></div></div>
 <div class="ap"><button type="button" data-ap="am">AM</button><button type="button" data-ap="pm">PM</button></div>
 <p id="tsErr" role="alert"></p>
@@ -809,7 +809,8 @@ let tsW=null,tsK=null,tsOriginalK=null,tsBaseDate=null,tsHour=6,tsMinute=0,tsAp=
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
-function tsDateRefresh(){$("#tsDate").textContent=tsDateLabel(tsBaseDate)}
+function tsDateRefresh(){$("#tsDateLabel").textContent=tsDateLabel(tsBaseDate);$("#tsDatePicker").value=tsDateKey(tsBaseDate)}
+ $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsDateRefresh();tsPrevStamp=tsPredecessor();syncAp();$("#tsErr").textContent=""});
 function tsWheelMarkup(kind,value){
  const track=$("#"+(kind==="hour"?"tsHourTrack":"tsMinuteTrack")),total=kind==="hour"?12:60;
  track.innerHTML=Array.from({length:total*5},(_,i)=>{const v=i%total+ (kind==="hour"?1:0),label=kind==="hour"?String(v):p2(v);return `<div class="tswheel-item" data-value="${v}">${label}</div>`}).join("");
