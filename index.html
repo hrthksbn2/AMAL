@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-table-rows-removed-cleanup-61">
+<meta name="habitrack-build" content="wake-sleep-times-cleared-62">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -465,6 +465,8 @@ const THEME_LS="habitrack.themes.v1";
 let selectedThemeId=null;
 let S={habits:[],logs:{},journals:{},t:0,lang:"en"};
 try{const r=localStorage.getItem(LS);if(r)S=JSON.parse(r)}catch(e){}
+const CLEAR_WS_LS="habitrack.clear-wake-sleep.v1";
+if(!localStorage.getItem(CLEAR_WS_LS)){S.tm={};S.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(CLEAR_WS_LS,"1")}catch(e){}}
 if(!S.journals)S.journals={};
 const L=()=>T[S.lang==="ms"?"ms":"en"];
 let cur=new Date(),scr=true,ref=null,tm,ed=null,dz=false;
@@ -509,6 +511,7 @@ async function push(){if(!ref)return;try{await ref.set({t:S.t,j:JSON.stringify(S
  if(!db||!u)return;
  const id=await u.id();if(!id)return;
  ref=db.doc("data/users/"+id+"/habit");
+ if(localStorage.getItem(CLEAR_WS_LS)==="1"){await ref.set({t:S.t,j:JSON.stringify(S)});localStorage.removeItem(CLEAR_WS_LS);return}
  const s=await ref.get();
  if(s.exists){const r=s.data();
   if(r&&r.t>(S.t||0)){S=JSON.parse(r.j);if(!S.journals)S.journals={};try{localStorage.setItem(LS,r.j)}catch(e){}render()}
