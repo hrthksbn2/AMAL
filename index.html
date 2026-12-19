@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-7-item-centred-arrow-alignment-90">
+<meta name="habitrack-build" content="time-picker-3-visible-rows-5px-arrow-gap-91">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -430,8 +430,8 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 @media(max-width:360px){
  #tsh .sheet{width:94vw;padding:12px 9px calc(10px + env(safe-area-inset-bottom,0px))}
  #tsh .ts-wheels{gap:3px}
- #tsh .ts-wheel-item{height:18px;font-size:15px}
- #tsh .ts-date-wheels .ts-wheel-item{height:18px;font-size:13px}
+ #tsh .ts-wheel-item{height:22px;font-size:15px;position:relative;left:5px}
+ #tsh .ts-date-wheels .ts-wheel-item{height:22px;font-size:13px}
  #tsh .acts .btn{font-size:9px}
 }
 
@@ -445,18 +445,18 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
  border-radius:24px 24px 0 0;animation:up .25s;
 }
 #tsh .ts-handle{width:34px;height:4px;border-radius:99px;background:var(--mute);opacity:.45;margin:0 auto 11px}
-#tsh .ts-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;text-align:center}
+#tsh .ts-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:7px;text-align:center}
  #tsh .ts-heading h2{width:100%;font-size:16px;line-height:1.2;font-weight:800;margin:0;text-align:center}
-#tsh .ts-group{margin:0 0 11px;padding:10px 11px 9px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 96%,var(--ink))}
+#tsh .ts-group{margin:0 0 6px;padding:4px 8px 4px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 96%,var(--ink))}
 #tsh .ts-group-title{display:flex;align-items:center;justify-content:flex-start;gap:7px;text-align:left;font-size:10px;letter-spacing:.14em;font-weight:800;margin:0 0 6px;color:var(--ink)}
 #tsh .ts-group-index{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:9px;letter-spacing:0}
 #tsh .ts-wheels{gap:8px}
 #tsh .ts-wheel{height:136px}
 #tsh .ts-wheel-pad{height:59px}
-#tsh .ts-wheel{height:126px}
-#tsh .ts-wheel-selection{top:54px;height:18px;border:0!important;border-radius:0;background:transparent!important}
+#tsh .ts-wheel{height:66px}
+#tsh .ts-wheel-selection{top:22px;height:22px;border:0!important;border-radius:0;background:transparent!important}
 #tsh .ts-wheel-wrap{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
-#tsh .ts-wheel-wrap::after{content:"›";position:absolute;left:calc(50% - 29px);top:63px;transform:translateY(-50%);z-index:3;pointer-events:none;font-size:17px;line-height:18px;font-weight:800;color:var(--ink);opacity:.8}
+#tsh .ts-wheel-wrap::after{content:"›";position:absolute;left:calc(50% - 18px);top:33px;transform:translateY(-50%);z-index:3;pointer-events:none;font-size:17px;line-height:22px;font-weight:800;color:var(--ink);opacity:.8}
 #tsh .ts-date-wheels .ts-wheel-wrap{flex:1;min-width:0}
 #tsh .ts-date-wheels .ts-wheel{width:100%}
 #tsh .ts-wheel-item{height:18px;font-size:15px}
@@ -469,7 +469,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #tsh .ts-time-wheels{flex:1;min-width:0;max-width:260px}
 #tsh .ts-time-wheels .ts-wheel-wrap{max-width:92px}
 #tsh .ap{display:none}
-#tsh .ap-wheel-wrap .ts-wheel{height:126px;width:100%}
+#tsh .ap-wheel-wrap .ts-wheel{height:66px;width:100%}
 
 #tsh #tsErr{margin:0 0 6px;font-size:11px}
 #tsh .ts-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:2px}
@@ -909,7 +909,7 @@ function syncAp(){document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribu
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
-const TS_ROW=18,TS_PAD=54,tsWheelTimers=new WeakMap();
+const TS_ROW=22,TS_PAD=22,tsWheelTimers=new WeakMap();
 function tsDaysInMonth(y,m){return new Date(y,m+1,0).getDate()}
 function tsWheelMarkup(values,selected){return '<div class="ts-wheel-pad" style="height:'+TS_PAD+'px"></div>'+values.map(v=>'<div class="ts-wheel-item" data-value="'+v.value+'" aria-selected="'+(v.value===selected?'true':'false')+'">'+v.label+'</div>').join("")+'<div class="ts-wheel-pad" style="height:'+TS_PAD+'px"></div><div class="ts-wheel-selection" style="top:'+TS_PAD+'px"></div>'}
 function tsSetWheel(id,values,selected){const el=$("#"+id);el.innerHTML=tsWheelMarkup(values,selected);el.scrollTop=Math.max(0,values.findIndex(v=>v.value===selected))*TS_ROW;tsWheelPaint(el)}
