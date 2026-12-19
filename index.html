@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-chart-left-vertical-axis-visible-23">
+<meta name="habitrack-build" content="dashboard-wake-sleep-time-series-24">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -302,6 +302,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 .drp{margin:0 0 6px;align-items:center;gap:8px;flex-wrap:nowrap}.drp .dh{flex:1;min-width:0;margin:0;line-height:1.3}.drp .range-label{line-height:1.3}
 .drp button{flex:0 0 auto;margin-left:auto;height:32px;padding:0 8px;font-size:12px;border:0;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .chart{display:block;width:100%;height:auto;color:var(--c-dcl)}
+.sleep-chart{display:block;width:100%;height:auto;color:var(--c-dcl)}.sleep-legend{display:flex;gap:18px;align-items:center;padding:7px 4px 2px;font-size:10px;color:var(--c-dcl)}.sleep-legend span{display:inline-flex;align-items:center;gap:6px}.sleep-legend i{display:inline-block;width:14px;height:2px;background:var(--sc);border-radius:2px}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--th);background:none;text-align:left;font-size:var(--s-dhr,12px);font-family:inherit;cursor:pointer;color:var(--c-dhr)}
 .hb .hb-label{display:block;min-width:0;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb .hb-bar{display:block;height:9px;min-width:0;background-color:color-mix(in srgb,var(--ink) 10%,var(--bg));background-image:repeating-linear-gradient(to right,transparent 0 4px,var(--bg) 4px 5px),repeating-linear-gradient(to bottom,transparent 0 4px,var(--bg) 4px 5px);overflow:hidden}
@@ -825,6 +826,18 @@ function chartSVG(data){
  data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),x=offset+i*(bw+gap);for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
  const ids=n===30?[1,8,15,22,29]:[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i),lab=ids.map(i=>`<text x="${offset+i*(bw+gap)+bw/2}" y="${Ht-6}" text-anchor="middle" font-size="7" fill="currentColor">${data[i].l}</text>`).join("");
  return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${lab}</svg>`}
+function sleepChartSVG(){
+ const W=340,pl=38,pr=8,pt=12,pb=25,iw=W-pl-pr,ph=136,base=pt+ph/2,days=[];
+ const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());start.setDate(start.getDate()-29);
+ for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),tm=S.tm[k]||{};days.push({k,l:d.getDate()+"/"+(d.getMonth()+1),w:tm.w||null,s:tm.s||null})}
+ const x=i=>pl+(days.length===1?iw/2:i*iw/(days.length-1));
+ const y=t=>{const q=t.split(":").map(Number),mins=q[0]*60+q[1],delta=mins-780;return base-delta*(ph/2)/720};
+ const ticks=[{v:60,l:"1 AM"},{v:420,l:"7 AM"},{v:780,l:"1 PM"},{v:1140,l:"7 PM"},{v:1500,l:"1 AM"}];
+ const grid=ticks.map(t=>{const yy=base-(t.v-780)*(ph/2)/720;return "<line x1=\""+pl+"\" x2=\""+(W-pr)+"\" y1=\""+yy+"\" y2=\""+yy+"\" stroke=\"currentColor\" stroke-opacity=\""+(t.v===780?".32":".10")+"\"/><text x=\""+(pl-7)+"\" y=\""+(yy+3)+"\" text-anchor=\"end\" font-size=\"8\" fill=\"currentColor\">"+t.l+"</text>"}).join("");
+ const series=(key,color)=>{const pts=days.map((d,i)=>d[key]?{x:x(i),y:y(d[key]),i}:null).filter(Boolean);if(!pts.length)return "";const line=pts.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ");return "<polyline points=\""+line+"\" fill=\"none\" stroke=\""+color+"\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".9\"/>"+pts.map(p=>"<circle cx=\""+p.x.toFixed(1)+"\" cy=\""+p.y.toFixed(1)+"\" r=\"2.5\" fill=\""+color+"\"/>").join("")};
+ const ids=[1,8,15,22,29],labels=ids.map(i=>{const d=days[i-1];return "<text x=\""+x(i-1)+"\" y=\""+(pt+ph+18)+"\" text-anchor=\"middle\" font-size=\"7\" fill=\"currentColor\">"+d.l+"</text>"}).join("");
+ return "<div class=\"sleep-legend\"><span><i style=\"--sc:var(--ac)\"></i>"+L().tmw+"</span><span><i style=\"--sc:var(--c-dch)\"></i>"+L().tms+"</span></div><svg viewBox=\"0 0 "+W+" "+(pt+ph+pb)+"\" class=\"sleep-chart\" role=\"img\" aria-label=\"Wake and sleep times over the last 30 days. The horizontal reference line is 1 PM.\">"+grid+"<line x1=\""+pl+"\" x2=\""+pl+"\" y1=\""+pt+"\" y2=\""+(pt+ph)+"\" stroke=\"currentColor\" stroke-width=\"1\" stroke-opacity=\".25\" shape-rendering=\"crispEdges\"/><line x1=\""+pl+"\" x2=\""+(W-pr)+"\" y1=\""+base+"\" y2=\""+base+"\" stroke=\"currentColor\" stroke-width=\"1\" stroke-opacity=\".32\" shape-rendering=\"crispEdges\"/>"+series("w","var(--ac)")+series("s","var(--c-dch)")+labels+"</svg>"
+}
 function durAvg(p){let tot=0,c=0;for(const k of rng(p)){const sl=(S.tm[k]||{}).s,d=new Date(k+"T00:00:00");d.setDate(d.getDate()+1);const w=(S.tm[key(d)]||{}).w;if(!sl||!w)continue;const a=sl.split(":").map(Number),b=w.split(":").map(Number),m=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
 function perfectDays(){const ids=S.habits.map(h=>h.id);if(!ids.length)return 0;let c=0;for(const k of rng(3))if(dayPct(k,ids)===1)c++;return c}
 function totalTicks(){const ids=new Set(S.habits.map(h=>h.id));let n=0;for(const k in S.logs)for(const id of S.logs[k])if(ids.has(id))n++;return n}
@@ -854,6 +867,7 @@ function renderDash(){
  $("#dash").innerHTML=`<div class="dwrap"><div class="fcg">${cards}</div>
  <div class="fs drp"><p class="dh">${l.dtr} \u00b7 ${sel?esc(sel.n):l.dall} \u00b7 ${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}</p><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}" title="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
  ${chartSVG(trendData(dashRange,sel?sel.id:null))}
+ <p class="dh">${l.n_ws} · 30 ${S.lang==="ms"?"hari":"days"}</p>${sleepChartSVG()}
  <div class="fs drp"><p class="dh">${l.dbh} · ${["Default","Most active","Least active","Most consistent"][dashSort]}</p><button data-dsort="cycle" aria-label="${["Default","Most active","Least active","Most consistent"][dashSort]}" title="${["Default","Most active","Least active","Most consistent"][dashSort]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
  ${dashSorted().map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span class="hb-label">${esc(h.n)}</span><i class="hb-bar"><u style="width:${v}%"></u></i><span class="hb-pct">${v}%</span></button>`}).join("")}</div>`}
 function renderCal(){
