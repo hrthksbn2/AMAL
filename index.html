@@ -839,6 +839,8 @@ function openTime(w,k){
  syncAp();$("#tsh").hidden=false}
 function saveTime(){
  tsHour=tsWheelRead("tsHourWheel");tsMinute=tsWheelRead("tsMinuteWheel");
+ const selectedYear=tsWheelRead("tsYearWheel"),selectedMonth=tsWheelRead("tsMonthWheel"),selectedDay=Math.min(tsWheelRead("tsDayWheel"),tsDaysInMonth(selectedYear,selectedMonth));
+ tsBaseDate=new Date(selectedYear,selectedMonth,selectedDay);
  const h=tsHour%12+(tsAp==="pm"?12:0),m=tsMinute,value=p2(h)+":"+p2(m);
 
  const entry=S.tm[tsOriginalK]||(S.tm[tsOriginalK]={});
