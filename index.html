@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-table-rows-removed-60">
+<meta name="habitrack-build" content="wake-sleep-table-rows-removed-cleanup-61">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -519,8 +519,6 @@ async function push(){if(!ref)return;try{await ref.set({t:S.t,j:JSON.stringify(S
 const done=(h,k)=>(S.logs[k]||[]).includes(h.id);
 
 const tmFmt=t=>{if(!t)return "";const q=t.split(":").map(Number),h12=((q[0]+11)%12)+1;return `<span>${h12}:${p2(q[1])}</span><small>${q[0]<12?"am":"pm"}</small>`};
-const tcell=(w,k,d,y,m,tk)=>{const t=(S.tm[k]||{})[w],we=[0,6].includes(new Date(y,m,d).getDay()),l=L();return `<td class="tz${we?" we":""}${d%7===0&&d<new Date(y,m+1,0).getDate()?" wb":""}"><button type="button" class="tmb ${w}" data-tm="${w}" data-k="${k}" aria-label="${w==="w"?l.tmw:l.tms}, ${d} ${l.mo[m]}" ${k>tk?"disabled":""}>${tmFmt(t)}</button></td>`};
-const defaultTimeRow=(w,days,y,m,tk)=>{const l=L(),cells=days.map(d=>tcell(w,y+"-"+p2(m+1)+"-"+p2(d),d,y,m,tk)).join("");return `<tbody class="default-items" data-default-item="${w}"><tr class="tzr default-time-row ${w}"><th scope="row" class="nm"><span class="tl">${w==="w"?l.tmw:l.tms}</span></th>${cells}</tr></tbody>`};
 function render(){
  applyUI();renderStats();
  const l=L(),y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),tk=key(new Date()),now=new Date();
