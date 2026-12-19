@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-current-date-time-default-67">
+<meta name="habitrack-build" content="wake-sleep-wheel-visible-init-fix-68">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -833,10 +833,10 @@ function openTime(w,k){
  const now=new Date();tsBaseDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const h=now.getHours(),m=now.getMinutes();
  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
- $("#tsErr").textContent="";tsInitWheels();
+ $("#tsErr").textContent="";
  $("#tsT").textContent=w==="w"?l.tmw:l.tms;
  $("#tsv").textContent=l.save;$("#tcl").textContent=l.tcl;$("#tcn").textContent=l.cx;$("#tcl").hidden=!t;
- syncAp();$("#tsh").hidden=false}
+ syncAp();$("#tsh").hidden=false;$("#tsh").getBoundingClientRect();tsInitWheels()}
 function saveTime(){
  tsHour=tsWheelRead("tsHourWheel");tsMinute=tsWheelRead("tsMinuteWheel");
  const selectedYear=tsWheelRead("tsYearWheel"),selectedMonth=tsWheelRead("tsMonthWheel"),selectedDay=Math.min(tsWheelRead("tsDayWheel"),tsDaysInMonth(selectedYear,selectedMonth));
