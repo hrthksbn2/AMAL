@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-event-chronology-minimum-grey-future-dates-53">
+<meta name="habitrack-build" content="wake-sleep-hour-wheel-future-chronology-validity-54">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -828,7 +828,8 @@ function tsWheelMark(kind,value){
 function tsValidAt(h,m,ap=tsAp,date=tsBaseDate){return tsPrevStamp===null||tsStamp(date,h%12+(ap==="pm"?12:0),m)>tsPrevStamp}
 function tsRefreshWheelValidity(){
  const hourTrack=$("#tsHourTrack"),minuteTrack=$("#tsMinuteTrack");if(!hourTrack||!minuteTrack||!tsBaseDate)return;
- hourTrack.querySelectorAll(".tswheel-item").forEach(el=>{const h=+el.dataset.value,valid=tsValidAt(h,59);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
+ const currentStamp=tsStamp(tsBaseDate,tsHour%12+(tsAp==="pm"?12:0),tsMinute);
+ hourTrack.querySelectorAll(".tswheel-item").forEach((el,i)=>{const candidate=currentStamp+(i-tsHourWheelIndex)*3600000,valid=tsPrevStamp===null||candidate>tsPrevStamp;el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
  minuteTrack.querySelectorAll(".tswheel-item").forEach(el=>{const m=+el.dataset.value,valid=tsValidAt(tsHour,m);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
 }
 function tsPredecessor(){
