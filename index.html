@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-settings-sheet-composition-71">
+<meta name="habitrack-build" content="time-picker-cell-date-current-time-72">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -921,7 +921,7 @@ function tsWheelStopOnHold(el){el.addEventListener("touchstart",()=>{const t=tsW
 document.querySelectorAll(".ts-wheel").forEach(tsWheelStopOnHold);
 function openTime(w,k){
  const l=L(),entry=S.tm[k]||{},t=entry[w];tsW=w;tsK=k;tsOriginalK=k;
- const now=new Date();tsBaseDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const now=new Date(),[cellYear,cellMonth,cellDay]=k.split("-").map(Number);tsBaseDate=new Date(cellYear,cellMonth-1,cellDay);
  const h=now.getHours(),m=now.getMinutes();
  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
  $("#tsErr").textContent="";
