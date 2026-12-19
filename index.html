@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="picker-colon-between-hour-minute-96">
+<meta name="habitrack-build" content="picker-colon-time-row-bottom-actions-97">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -443,30 +443,31 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #tsh .sheet{
  top:50vh;top:50dvh;bottom:0;left:0;right:0;transform:none;
  width:100%;max-width:480px;height:auto;max-height:none;margin:0 auto;
+ display:flex;flex-direction:column;
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
  padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));
  border-top:1.5px solid var(--ink);border-left:0;border-right:0;border-bottom:0;
  border-radius:24px 24px 0 0;animation:up .25s;
 }
 #tsh .ts-handle{width:34px;height:4px;border-radius:99px;background:var(--mute);opacity:.45;margin:0 auto 11px}
-#tsh .ts-heading{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;text-align:center}
+#tsh .ts-heading{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px;text-align:center;flex:0 0 auto}
  #tsh .ts-heading h2{width:100%;font-size:14px;line-height:1.15;font-weight:800;margin:0;text-align:center}
- #tsh .ts-group{margin:0;padding:12px 10px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--bg) 96%,var(--ink))}
+ #tsh .ts-group{margin:0;padding:18px 14px 22px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--bg) 96%,var(--ink));flex:0 0 auto}
  #tsh .ts-group-title,#tsh .ts-group-index{display:none}
  #tsh .ts-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;overflow:visible}
- #tsh .ts-picker-col{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:22px;min-width:0}
- #tsh .ts-wheel{height:54px;width:100%}
- #tsh .ts-wheel-pad{height:18px}
- #tsh .ts-wheel-selection{top:18px;height:18px;border:0!important;border-radius:0;background:transparent!important}
+ #tsh .ts-picker-col{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:34px;min-width:0}
+ #tsh .ts-wheel{height:66px;width:100%}
+ #tsh .ts-wheel-pad{height:22px}
+ #tsh .ts-wheel-selection{top:22px;height:22px;border:0!important;border-radius:0;background:transparent!important}
  #tsh .ts-wheel-wrap{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0}
  #tsh .ts-wheel-wrap::after{content:none!important;display:none!important}
- #tsh .ts-wheel-item{height:18px;font-size:14px;padding-left:0;box-sizing:border-box}
- #tsh .ts-wheel-item[aria-selected=true]{font-size:17px}
- #tsh .ts-wheel-separator{position:absolute;top:115px;left:calc(10px + (100% - 46px)/3 + 6px);transform:translate(-50%,-50%);font-size:17px;line-height:1;z-index:2;pointer-events:none}
+ #tsh .ts-wheel-item{height:22px;font-size:15px;padding-left:0;box-sizing:border-box}
+ #tsh .ts-wheel-item[aria-selected=true]{font-size:18px}
+ #tsh .ts-wheel-separator{position:absolute;top:248px;left:calc(14px + (100% - 58px)/3 + 7px);transform:translate(-50%,-50%);font-size:17px;line-height:1;z-index:2;pointer-events:none}
  #tsh .ap-wheel-wrap{flex:none;max-width:none;margin:0}
  #tsh .ap{display:none}
  #tsh #tsErr{margin:0 0 6px;font-size:11px}
-#tsh .ts-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:12px}
+#tsh .ts-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:auto;padding-top:26px;flex:0 0 auto}
 #tsh .ts-actions>#tsv{height:42px;width:100%;border-radius:11px;font-size:13px;font-weight:800}
 #tsh .ts-secondary-actions{display:flex;gap:6px}
 #tsh .ts-secondary-actions .btn{height:42px;min-width:64px;padding:0 10px;border-radius:11px;font-size:11px}
@@ -474,9 +475,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 @media(max-width:360px){
  #tsh .sheet{padding-left:12px;padding-right:12px}
  #tsh .ts-group{padding:12px 8px;margin-bottom:0}
-  #tsh .ts-picker-grid{gap:8px}
- #tsh .ts-picker-col{gap:22px}
- #tsh .ts-wheel-separator{left:calc(8px + (100% - 34px)/3 + 4px)}
+  #tsh .ts-picker-grid{gap:10px}
+ #tsh .ts-picker-col{gap:34px}
+ #tsh .ts-wheel-separator{left:calc(12px + (100% - 46px)/3 + 5px)}
  #tsh .ts-wheels{gap:4px}
  #tsh .ts-time-controls{gap:8px}
  #tsh .ts-time-wheels .ts-wheel-wrap{max-width:82px}
@@ -905,7 +906,7 @@ function syncAp(){document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribu
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
-const TS_ROW=18,TS_PAD=18,tsWheelTimers=new WeakMap();
+const TS_ROW=22,TS_PAD=22,tsWheelTimers=new WeakMap();
 function tsDaysInMonth(y,m){return new Date(y,m+1,0).getDate()}
 function tsWheelMarkup(values,selected){return '<div class="ts-wheel-pad" style="height:'+TS_PAD+'px"></div>'+values.map(v=>'<div class="ts-wheel-item" data-value="'+v.value+'" aria-selected="'+(v.value===selected?'true':'false')+'">'+v.label+'</div>').join("")+'<div class="ts-wheel-pad" style="height:'+TS_PAD+'px"></div><div class="ts-wheel-selection" style="top:'+TS_PAD+'px"></div>'}
 function tsSetWheel(id,values,selected){const el=$("#"+id);el.innerHTML=tsWheelMarkup(values,selected);el.scrollTop=Math.max(0,values.findIndex(v=>v.value===selected))*TS_ROW;tsWheelPaint(el)}
