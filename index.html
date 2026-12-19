@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-times-cleared-62">
+<meta name="habitrack-build" content="wake-sleep-table-rows-rebuilt-chart-connected-63">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -522,6 +522,8 @@ async function push(){if(!ref)return;try{await ref.set({t:S.t,j:JSON.stringify(S
 const done=(h,k)=>(S.logs[k]||[]).includes(h.id);
 
 const tmFmt=t=>{if(!t)return "";const q=t.split(":").map(Number),h12=((q[0]+11)%12)+1;return `<span>${h12}:${p2(q[1])}</span><small>${q[0]<12?"am":"pm"}</small>`};
+const tcell=(w,k,d,y,m,tk)=>{const t=(S.tm[k]||{})[w],we=[0,6].includes(new Date(y,m,d).getDay()),l=L();return `<td class="tz${we?" we":""}${d%7===0&&d<new Date(y,m+1,0).getDate()?" wb":""}"><button type="button" class="tmb ${w}" data-tm="${w}" data-k="${k}" aria-label="${w==="w"?l.tmw:l.tms}, ${d} ${l.mo[m]}" ${k>tk?"disabled":""}>${tmFmt(t)}</button></td>`};
+const defaultTimeRow=(w,days,y,m,tk)=>{const l=L(),cells=days.map(d=>tcell(w,y+"-"+p2(m+1)+"-"+p2(d),d,y,m,tk)).join("");return `<tbody class="default-items" data-default-item="${w}"><tr class="tzr default-time-row ${w}"><th scope="row" class="nm"><span class="tl">${w==="w"?l.tmw:l.tms}</span></th>${cells}</tr></tbody>`};
 function render(){
  applyUI();renderStats();
  const l=L(),y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),tk=key(new Date()),now=new Date();
@@ -531,9 +533,9 @@ function render(){
  barUI();if(pgN==="dash"){$("#mt").textContent=l.dash;$("#yr").textContent=now.getDate()+" "+l.mo[now.getMonth()]+" "+now.getFullYear()}
  if(pgN==="dash")renderDash();else if(pgN==="cal")renderCal();
  const old=$("#tw"),sl=old?old.scrollLeft:0;
- let hd="",bd="";
+ let hd="",bd="",rw="",rs="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d);
-  hd+=`<th scope="col" class="${[0,6].includes(new Date(y,m,d).getDay())?"we":""}${k===tk?" td":""}${d%7===0&&d<n?" wb":""}"><i>${l.wd[new Date(y,m,d).getDay()]}</i><b>${d}</b></th>`}
+  hd+=`<th scope="col" class="${[0,6].includes(new Date(y,m,d).getDay())?"we":""}${k===tk?" td":""}${d%7===0&&d<n?" wb":""}"><i>${l.wd[new Date(y,m,d).getDay()]}</i><b>${d}</b></th>`;rw+=tcell("w",k,d,y,m,tk);rs+=tcell("s",k,d,y,m,tk)}
  let wr="";for(let q=1;q<=Math.ceil(n/7);q++){const a=(q-1)*7+1,b=Math.min(q*7,n),len=b-a+1,cw=y===now.getFullYear()&&m===now.getMonth()&&now.getDate()>=a&&now.getDate()<=b;wr+=`<th class="wkh${b<n?" wb":""}${cw?" nowk":""}" colspan="${len}" scope="colgroup"><span>W${q}</span></th>`}
  const grp=[...S.cats.map(c=>[c,catHabits(c)]),[null,S.habits.filter(h=>!S.cats.some(c=>c.id===h.cat))]];
  const bgh=curHex("--bg");
@@ -548,8 +550,9 @@ function render(){
  const pencilIcon=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4z"/><path d="m14.8 5.7 3.5 3.5M4 21h16"/></svg>`;
  let pastJ="",editJ="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d),available=k<=tk,isToday=k===tk;const entry=S.journals[k],written=!!(entry&&((entry.title||"").trim()||(entry.text||"").trim()));pastJ+=`<td>${available?`<button type="button" class="jcell ${written?"written":"blank"}" data-journal="${k}" aria-label="${l.pastJournal}, ${d} ${l.mo[m]}">${bookIcon}</button>`:""}</td>`;editJ+=`<td>${available?`<button type="button" class="jcell" data-journal-edit="${k}" aria-label="${l.writeJournal}, ${d} ${l.mo[m]}">${pencilIcon}</button>`:""}</td>`}
+ const wakeRow=`<tbody class="default-items" data-default-item="w"><tr class="tzr default-time-row w"><th scope="row" class="nm"><span class="tl">${l.tmw}</span></th>${rw}</tr></tbody>`,sleepRow=`<tbody class="default-items" data-default-item="s"><tr class="tzr default-time-row s"><th scope="row" class="nm"><span class="tl">${l.tms}</span></th>${rs}</tr></tbody>`;
  if(!S.habits.length)bd=`<tbody class="empty-habits"><tr><td class="none" colspan="${n+1}">${l.none}</td></tr></tbody>`;
- $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr></thead>${bd}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr></tfoot></table></div>`;
+ $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr></thead>${wakeRow}${bd}${sleepRow}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr></tfoot></table></div>`;
  const tw=$("#tw");
  if(scr){scr=false;tw.scrollLeft=(y===now.getFullYear()&&m===now.getMonth())?Math.max(0,(now.getDate()-3)*36):0}
  else tw.scrollLeft=sl}
@@ -1093,11 +1096,12 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
   document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-tick-animation],[data-edit],[data-dr],[data-dsort],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],#data-tproceed,[data-tno],[data-tyes],[data-assign-cat],#catPromptAdd,#catPromptCancel,#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-tm],[data-t],[data-tick-animation],[data-edit],[data-dr],[data-dsort],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],#data-tproceed,[data-tno],[data-tyes],[data-assign-cat],#catPromptAdd,#catPromptCancel,#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.assignCat){finishSaveSheet(d.assignCat);return}
  if(t.id==="catPromptAdd"){addPromptCategory();return}
  if(t.id==="catPromptCancel"){$("#catPrompt").hidden=true;return}
+ if(d.tm){openTime(d.tm,d.k);return}
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";wiggleTick(t);if(i<0){playTickBurst(t);pixelTick();subtleVibrate()}save();renderStats();return}
  if(d.vibration){S.ui=S.ui||{};S.ui.vibrate=S.ui.vibrate===false;save();renderSet();return}
