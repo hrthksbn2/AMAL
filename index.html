@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-inertia-date-time-wheel-picker-66">
+<meta name="habitrack-build" content="wake-sleep-current-date-time-default-67">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -830,8 +830,8 @@ function tsWheelStopOnHold(el){el.addEventListener("touchstart",()=>{const t=tsW
 document.querySelectorAll(".ts-wheel").forEach(tsWheelStopOnHold);
 function openTime(w,k){
  const l=L(),entry=S.tm[k]||{},t=entry[w];tsW=w;tsK=k;tsOriginalK=k;
- const p=(entry[w+"Date"]||k).split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
- let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
+ const now=new Date();tsBaseDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const h=now.getHours(),m=now.getMinutes();
  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
  $("#tsErr").textContent="";tsInitWheels();
  $("#tsT").textContent=w==="w"?l.tmw:l.tms;
