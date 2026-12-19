@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="sleep-chart-future-date-range-82">
+<meta name="habitrack-build" content="time-picker-centered-title-single-arrow-83">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -445,9 +445,8 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
  border-radius:24px 24px 0 0;animation:up .25s;
 }
 #tsh .ts-handle{width:34px;height:4px;border-radius:99px;background:var(--mute);opacity:.45;margin:0 auto 11px}
-#tsh .ts-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-#tsh .ts-heading h2{font-size:16px;line-height:1.2;font-weight:800;margin:0}
-#tsh .ts-heading-caption{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--mute)}
+#tsh .ts-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;text-align:center}
+ #tsh .ts-heading h2{width:100%;font-size:16px;line-height:1.2;font-weight:800;margin:0;text-align:center}
 #tsh .ts-group{margin:0 0 11px;padding:10px 11px 9px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 96%,var(--ink))}
 #tsh .ts-group-title{display:flex;align-items:center;justify-content:flex-start;gap:7px;text-align:left;font-size:10px;letter-spacing:.14em;font-weight:800;margin:0 0 6px;color:var(--ink)}
 #tsh .ts-group-index{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:9px;letter-spacing:0}
@@ -455,9 +454,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #tsh .ts-wheel{height:136px}
 #tsh .ts-wheel-pad{height:48px}
 #tsh .ts-wheel-selection{top:48px;height:40px;border-radius:8px;border-color:color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent)}
-#tsh .ts-wheel-selection::before,#tsh .ts-wheel-selection::after{position:absolute;top:50%;transform:translateY(-54%);font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
-#tsh .ts-wheel-selection::before{content:"›";left:5px}
-#tsh .ts-wheel-selection::after{content:"‹";right:5px}
+#tsh .ts-wheel-selection::before{content:"›";position:absolute;left:5px;top:50%;transform:translateY(-54%);font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
+ #tsh .ap{position:relative}
+ #tsh .ap::before{content:"›";position:absolute;left:-12px;top:50%;transform:translateY(-50%);font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
 #tsh .ts-wheel-wrap>span{font-size:8px;letter-spacing:.13em;font-weight:700;margin-bottom:3px}
 #tsh .ts-wheel-item{font-size:15px}
 #tsh .ts-wheel-item[aria-selected=true]{font-size:19px}
@@ -515,7 +514,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div id="tsh" hidden><div class="bk"></div>
 <div class="sheet ts-sheet" role="dialog" aria-modal="true" aria-labelledby="tsT">
 <div class="ts-handle" aria-hidden="true"></div>
-<div class="ts-heading"><h2 id="tsT"></h2><span class="ts-heading-caption">DATE &amp; TIME</span></div>
+<div class="ts-heading"><h2 id="tsT"></h2></div>
 <section class="ts-group ts-date-group" aria-label="Date">
 <div class="ts-group-title"><span>DATE</span></div>
 <div class="ts-wheels ts-date-wheels"><div class="ts-wheel-wrap"><span>DAY</span><div class="ts-wheel" id="tsDayWheel" data-wheel="day" aria-label="Date"></div></div><div class="ts-wheel-wrap"><span>MONTH</span><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><span>YEAR</span><div class="ts-wheel" id="tsYearWheel" data-wheel="year" aria-label="Year"></div></div></div>
