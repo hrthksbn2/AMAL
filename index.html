@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-axis-visual-weight-matched-to-12pm-baseline-46">
+<meta name="habitrack-build" content="wake-sleep-scroll-date-auto-rollover-chronological-validation-47">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -257,12 +257,12 @@ th.dg{z-index:7}
 .tmb:disabled{opacity:.25;cursor:default}
 .tmb:empty::before{content:"+";opacity:.3;font-size:12px}
 .org .tmb{pointer-events:none}
-.tpk{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+.tsdate{font-size:14px;font-weight:600;letter-spacing:.02em;margin:0 0 12px;text-align:center}
+.tpk{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 18px}
 .tpk b{font-size:26px;font-weight:500}
-.tpk select{height:56px;min-width:84px;border:1px solid var(--ink);border-radius:14px;background:none;color:inherit;font-size:24px;font-weight:500;text-align:center;text-align-last:center;padding:0 12px}
-.ap{display:flex;flex-direction:column;gap:6px;margin-left:auto}
-.ap button{height:26px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:none;color:inherit;font-size:12px;font-weight:500;cursor:pointer}
-.ap button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tpk select{height:64px;min-width:92px;border:1px solid var(--ink);border-radius:14px;background:none;color:inherit;font-size:23px;font-weight:500;text-align:center;text-align-last:center;padding:0 10px}
+#tsH{min-width:112px}#tsM{min-width:82px}
+#tsErr{min-height:0;margin:0 0 8px;color:#b42318;font-size:12px;text-align:center}#tsErr:empty{display:none}
 :root{--nvw:max(40px,calc(var(--s-ar,28px) + 12px));--on-hd:#000}
 html[data-hy=l] .yr{text-align:left;padding-left:calc(var(--nvw) + 4px)}
 html[data-hy=l] .hd{justify-content:flex-start}
@@ -421,7 +421,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div id="tsh" hidden><div class="bk"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tsT">
 <h2 id="tsT"></h2>
-<div class="tpk"><select id="tsH" aria-label="Hour"></select><b>:</b><select id="tsM" aria-label="Minute"></select><div class="ap"><button type="button" data-ap="am">AM</button><button type="button" data-ap="pm">PM</button></div></div>
+<div class="tsdate" id="tsDate"></div>
+<div class="tpk"><select id="tsH" aria-label="Hour"></select><b>:</b><select id="tsM" aria-label="Minute"></select></div>
+<p id="tsErr" role="alert"></p>
 <div class="acts"><button class="btn" id="tsv"></button><button class="btn ghost" id="tcl"></button><button class="btn ghost" id="tcn"></button></div>
 </div></div>
 <div class="obar" id="obar" hidden><button id="ocn"></button><span class="om"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span id="omt"></span></span><button id="osv"></button></div>
@@ -793,22 +795,49 @@ function renderSet(){
  if(setting==="color"&&EL.some(e=>e[0]===key))openPk(key);
  if(pg==="popup:main"||pg==="popup:secondary")openPk(pg==="popup:main"?"holdMain":"holdSecond");
 }$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const op=e.target.dataset.opacity;if(op){S.ui.opacity=S.ui.opacity||{};S.ui.opacity[op]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
-let tsW=null,tsK=null,tsAp="am";
-$("#tsH").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+let tsW=null,tsK=null,tsOriginalK=null,tsBaseDate=null,tsHourIndex=24,tsHadValue=false;
+const tsDateKey=d=>key(d);
+const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
+function buildHourWheel(selected){
+ const opts=[];for(let i=0;i<72;i++){const h=i%24,hh=h%12||12,ap=h<12?"AM":"PM";opts.push(`<option value="${i}">${hh} ${ap}</option>`)}
+ $("#tsH").innerHTML=opts.join("");$("#tsH").value=String(selected);tsHourIndex=selected;
+}
+function refreshTimeDate(){const d=new Date(tsBaseDate);d.setDate(d.getDate()+Math.floor(tsHourIndex/24)-1);$("#tsDate").textContent=tsDateLabel(d)}
 $("#tsM").innerHTML=Array.from({length:60},(_,i)=>`<option value="${i}">${p2(i)}</option>`).join("");
-const syncAp=()=>document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ap===tsAp));
+$("#tsH").addEventListener("change",()=>{
+ const next=+$("#tsH").value,dayOffset=Math.floor(next/24)-1,h=next%24;tsHourIndex=next;
+ if(dayOffset!==0){tsBaseDate.setDate(tsBaseDate.getDate()+dayOffset);buildHourWheel(24+h)}
+ refreshTimeDate();
+});
 function openTime(w,k){
- const l=L(),t=(S.tm[k]||{})[w];tsW=w;tsK=k;
+ const l=L(),t=(S.tm[k]||{})[w];tsW=w;tsK=k;tsOriginalK=k;tsHadValue=!!t;
+ const p=k.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
  let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
- tsAp=h<12?"am":"pm";$("#tsH").value=((h+11)%12)+1;$("#tsM").value=m;
- $("#tsT").textContent=(w==="w"?l.tmw:l.tms)+" \u00b7 "+(+k.slice(8))+" "+l.mo[+k.slice(5,7)-1];
+ buildHourWheel(24+h);$("#tsM").value=String(m);refreshTimeDate();$("#tsErr").textContent="";
+ $("#tsT").textContent=w==="w"?l.tmw:l.tms;
  $("#tsv").textContent=l.save;$("#tcl").textContent=l.tcl;$("#tcn").textContent=l.cx;$("#tcl").hidden=!t;
- syncAp();$("#tsh").hidden=false}
+ $("#tsh").hidden=false}
 function saveTime(){
- const h=(+$("#tsH").value)%12+(tsAp==="pm"?12:0),m=+$("#tsM").value;
- S.tm[tsK]=S.tm[tsK]||{};S.tm[tsK][tsW]=p2(h)+":"+p2(m);save();$("#tsh").hidden=true;render()}
+ const h=tsHourIndex%24,m=+$("#tsM").value,targetK=tsDateKey(tsBaseDate),value=p2(h)+":"+p2(m),events=[];
+ for(const [date,entry] of Object.entries(S.tm||{}))for(const type of ["w","s"]){
+  if(date===tsOriginalK&&type===tsW)continue;
+  if(entry&&entry[type])events.push({type,stamp:Date.parse(date+"T"+entry[type]+":00")});
+ }
+ if((S.tm[targetK]||{})[tsW]&&!(targetK===tsOriginalK&&tsHadValue)){
+  $("#tsErr").textContent=S.lang==="ms"?"Rekod masa untuk tarikh ini sudah wujud.":"A time record already exists on this date.";return;
+ }
+ events.push({type:tsW,stamp:Date.parse(targetK+"T"+value+":00")});events.sort((a,b)=>a.stamp-b.stamp);
+ for(let i=1;i<events.length;i++){
+  if(events[i].stamp===events[i-1].stamp||events[i].type===events[i-1].type){
+   $("#tsErr").textContent=S.lang==="ms"?"Turutan masa tidak logik. Wake Up dan Sleep mesti berselang-seli mengikut tarikh dan masa.":"That time conflicts with the sequence. Wake Up and Sleep must alternate chronologically.";return;
+  }
+ }
+ if(tsOriginalK!==targetK&&S.tm[tsOriginalK]){
+  delete S.tm[tsOriginalK][tsW];if(!S.tm[tsOriginalK].w&&!S.tm[tsOriginalK].s)delete S.tm[tsOriginalK];
+ }
+ S.tm[targetK]=S.tm[targetK]||{};S.tm[targetK][tsW]=value;save();$("#tsh").hidden=true;render()}
 function clearTime(){
- if(S.tm[tsK]){delete S.tm[tsK][tsW];if(!S.tm[tsK].w&&!S.tm[tsK].s)delete S.tm[tsK]}
+ if(S.tm[tsOriginalK]){delete S.tm[tsOriginalK][tsW];if(!S.tm[tsOriginalK].w&&!S.tm[tsOriginalK].s)delete S.tm[tsOriginalK]}
  save();$("#tsh").hidden=true;render()}
 let pgN="table",dashRange="30d",dashHabit=null,dashSort=0;
 function dashSorted(){const a=S.habits.slice();if(dashSort===1)a.sort((x,y)=>hPct(y,3)-hPct(x,3));if(dashSort===2)a.sort((x,y)=>hPct(x,3)-hPct(y,3));if(dashSort===3)a.sort((x,y)=>streaks(y)[0]-streaks(x)[0]||hPct(y,3)-hPct(x,3));return a}
