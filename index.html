@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-daily-tick-points-thin-line-10">
+<meta name="habitrack-build" content="dashboard-pixel-meter-bars-habit-inline-percent-11">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -302,11 +302,12 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 .drp{margin:0 0 8px;align-items:center;gap:8px;flex-wrap:nowrap}.drp .dh{flex:1;min-width:0;margin:0;line-height:1.3}.drp .range-label{line-height:1.3}
 .drp button{flex:0 0 auto;margin-left:auto;height:32px;padding:0 8px;font-size:12px;border:0;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .chart{display:block;width:100%;height:auto;color:var(--c-dcl)}
-.hb{display:grid;grid-template-columns:minmax(0,1fr) 90px 38px;gap:10px;align-items:center;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--th);background:none;text-align:left;font-size:var(--s-dhr,12px);cursor:pointer;color:var(--c-dhr)}
-.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hb i{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
-.hb u{display:block;height:100%;background:var(--ck);border-radius:4px}
-.hb b{text-align:right;font-weight:500}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--th);background:none;text-align:left;font-size:var(--s-dhr,12px);font-family:inherit;cursor:pointer;color:var(--c-dhr)}
+.hb .hb-label{display:flex;align-items:baseline;gap:7px;min-width:0;font:inherit}
+.hb .hb-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hb .hb-label b{flex:0 0 auto;font:inherit;font-weight:inherit;color:inherit}
+.hb i{display:block;height:9px;background:repeating-linear-gradient(to right,color-mix(in srgb,var(--ink) 10%,transparent) 0 4px,transparent 4px 6px);overflow:hidden}
+.hb u{display:block;height:100%;background:repeating-linear-gradient(to right,var(--ck) 0 4px,transparent 4px 6px);border-radius:0}
 .hb.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
 .cwh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;font-size:var(--s-kwd,10px);text-align:center;color:var(--c-kwd)}
 .cwh i{font-style:normal}
@@ -817,13 +818,13 @@ function trendData(r,hid){
  else{for(let q=11;q>=0;q--){const s0=new Date(today.getFullYear(),today.getMonth()-q,1),e=new Date(s0.getFullYear(),s0.getMonth()+1,0);let sum=0,c=0;for(let d=new Date(s0);d<=e&&d<=today;d.setDate(d.getDate()+1)){sum+=ticks(key(d));c++}out.push({l:L().mo[s0.getMonth()].slice(0,3),v:c?sum/c:0})}}
  return out}
 function chartSVG(data){
- const W=340,Ht=150,pl=30,pr=8,pt=10,pb=22,iw=W-pl-pr,ih=Ht-pt-pb,n=data.length,max=Math.max(1,...data.map(d=>d.v)),top=Math.max(1,Math.ceil(max)),x=i=>pl+(n>1?iw*i/(n-1):iw/2),y=v=>pt+ih*(1-v/top);
- const pts=data.map((d,i)=>[x(i),y(d.v)]),line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
- const ticks=[0,Math.ceil(top/2),top].filter((v,i,a)=>a.indexOf(v)===i);
- const grid=ticks.map(v=>{const yy=y(v);return `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" font-size="8" fill="currentColor">${v}</text>`}).join("");
- const lab=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${x(i)}" y="${Ht-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" font-size="8" fill="currentColor">${data[i].l}</text>`).join("");
- const points=pts.map(p=>`<rect x="${(p[0]-1).toFixed(1)}" y="${(p[1]-1).toFixed(1)}" width="2" height="2" fill="var(--c-dch)"/>`).join("");
- return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" role="img" aria-label="Daily tick count trend chart">${grid}<path d="${line}" fill="none" stroke="var(--c-dch)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>${points}${lab}</svg>`}
+ const W=340,Ht=150,pl=30,pr=8,pt=10,pb=22,iw=W-pl-pr,ih=Ht-pt-pb,n=data.length,max=Math.max(1,...data.map(d=>d.v)),unit=4.2,gap=n>20?3:n>12?7:10,bw=Math.max(2,Math.min(7,(iw-(n-1)*gap)/n)),total=n*bw+(n-1)*gap,offset=pl+(iw-total)/2,base=pt+ih;
+ const ticks=[0,Math.ceil(max/2),max].filter((v,i,a)=>a.indexOf(v)===i);
+ const grid=ticks.map(v=>{const yy=base-v*unit;return `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" font-size="8" fill="currentColor">${v}</text>`}).join("");
+ let bars="";
+ data.forEach((d,i)=>{const count=Math.max(0,Math.round(d.v)),x=offset+i*(bw+gap);for(let q=0;q<count;q++){const y=base-(q+1)*unit+1;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="3.2" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
+ const ids=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i),lab=ids.map(i=>`<text x="${offset+i*(bw+gap)+bw/2}" y="${Ht-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" font-size="8" fill="currentColor">${data[i].l}</text>`).join("");
+ return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" role="img" aria-label="Pixel meter bars showing daily tick counts">${grid}<line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${lab}</svg>`}
 function durAvg(p){let tot=0,c=0;for(const k of rng(p)){const sl=(S.tm[k]||{}).s,d=new Date(k+"T00:00:00");d.setDate(d.getDate()+1);const w=(S.tm[key(d)]||{}).w;if(!sl||!w)continue;const a=sl.split(":").map(Number),b=w.split(":").map(Number),m=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
 function perfectDays(){const ids=S.habits.map(h=>h.id);if(!ids.length)return 0;let c=0;for(const k of rng(3))if(dayPct(k,ids)===1)c++;return c}
 function totalTicks(){const ids=new Set(S.habits.map(h=>h.id));let n=0;for(const k in S.logs)for(const id of S.logs[k])if(ids.has(id))n++;return n}
@@ -854,7 +855,7 @@ function renderDash(){
  <div class="fs drp"><p class="dh">${l.dtr} \u00b7 ${sel?esc(sel.n):l.dall} \u00b7 ${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}</p><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}" title="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
  ${chartSVG(trendData(dashRange,sel?sel.id:null))}
  <div class="fs drp"><p class="dh">${l.dbh} · ${["Default","Most active","Least active","Most consistent"][dashSort]}</p><button data-dsort="cycle" aria-label="${["Default","Most active","Least active","Most consistent"][dashSort]}" title="${["Default","Most active","Least active","Most consistent"][dashSort]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
- ${dashSorted().map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span>${esc(h.n)}</span><i><u style="width:${v}%"></u></i><b>${v}%</b></button>`}).join("")}</div>`}
+ ${dashSorted().map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span class="hb-label"><span>${esc(h.n)}</span><b>${v}%</b></span><i><u style="width:${v}%"></u></i></button>`}).join("")}</div>`}
 function renderCal(){
  const l=L(),y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,tk=key(new Date()),ids=S.habits.map(h=>h.id);
  let cells="";for(let i=0;i<first;i++)cells+="<span></span>";
