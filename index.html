@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-period-cycle-3">
+<meta name="habitrack-build" content="dashboard-sort-cycle-4">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -799,7 +799,8 @@ function saveTime(){
 function clearTime(){
  if(S.tm[tsK]){delete S.tm[tsK][tsW];if(!S.tm[tsK].w&&!S.tm[tsK].s)delete S.tm[tsK]}
  save();$("#tsh").hidden=true;render()}
-let pgN="table",dashRange="30d",dashHabit=null;
+let pgN="table",dashRange="30d",dashHabit=null,dashSort=0;
+function dashSorted(){const a=S.habits.slice();if(dashSort===1)a.sort((x,y)=>hPct(y,3)-hPct(x,3));if(dashSort===2)a.sort((x,y)=>hPct(x,3)-hPct(y,3));if(dashSort===3)a.sort((x,y)=>streaks(y)[0]-streaks(x)[0]||hPct(y,3)-hPct(x,3));return a}
 const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',tbl:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
 function barUI(){const l=L();document.documentElement.dataset.pg=pgN;
  const journalOpen=!$("#journalPage").hidden,home=journalOpen||pgN!=="table";$("#ad .add svg").innerHTML=home?IC.tbl:IC.add;$("#ad").setAttribute("aria-label",home?"Home":l.add);}
@@ -849,10 +850,10 @@ function renderDash(){
  const sel=S.habits.find(h=>h.id===dashHabit);if(dashHabit&&!sel)dashHabit=null;
  $("#dash").innerHTML=`<div class="dwrap"><div class="fcg">${cards}</div>
  <p class="dh">${l.dtr} \u00b7 ${sel?esc(sel.n):l.dall}</p>
- <div class="fs drp"><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}">${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]} ↻</button></div>
+ <div class="fs drp"><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}" title="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5-5 5 5M7 14l5 5 5-5"/></svg></button></div>
  ${chartSVG(trendData(dashRange,sel?sel.id:null))}
- <p class="dh">${l.dbh}</p>
- ${S.habits.map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span>${esc(h.n)}</span><i><u style="width:${v}%"></u></i><b>${v}%</b></button>`}).join("")}</div>`}
+ <div class="fs drp"><p class="dh">${l.dbh} · ${["Default","Most active","Least active","Most consistent"][dashSort]}</p><button data-dsort="cycle" aria-label="${["Default","Most active","Least active","Most consistent"][dashSort]}" title="${["Default","Most active","Least active","Most consistent"][dashSort]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5-5 5 5M7 14l5 5 5-5"/></svg></button></div>
+ ${dashSorted().map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span>${esc(h.n)}</span><i><u style="width:${v}%"></u></i><b>${v}%</b></button>`}).join("")}</div>`}
 function renderCal(){
  const l=L(),y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,tk=key(new Date()),ids=S.habits.map(h=>h.id);
  let cells="";for(let i=0;i<first;i++)cells+="<span></span>";
@@ -1015,7 +1016,7 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
   document.addEventListener("click",e=>{
   if(addHoldConsumed){addHoldConsumed=false;return}
- const t=e.target.closest("[data-t],[data-tick-animation],[data-edit],[data-dr],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],[data-tproceed],[data-tno],[data-tyes],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
+ const t=e.target.closest("[data-t],[data-tick-animation],[data-edit],[data-dr],[data-dsort],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],[data-tproceed],[data-tno],[data-tyes],#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
  if(d.t){const a=S.logs[d.k]||[],i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);S.logs[d.k]=a;
   t.setAttribute("aria-pressed",i<0);t.textContent=i<0?"•":"";wiggleTick(t);if(i<0){playTickBurst(t);pixelTick();subtleVibrate()}save();renderStats();return}
@@ -1074,6 +1075,7 @@ if(d.cp){const e=EL.find(x=>x[0]===d.cp);clipC=catOf(d.cp)?catOf(d.cp).col:S.ui.
  if(t.id==="rs"){S.ui={col:{},sz:{}};applyUI();save();renderSet();return}
  if(t.id==="pv"||t.id==="nx"){cur=new Date(cur.getFullYear(),cur.getMonth()+(t.id==="pv"?-1:1),1);scr=true;render();return}
   if(t.id==="ad"){if(!$("#journalPage").hidden){requestJournalClose();return}if(pgN==="table")return openSheet(null);setPage("table");return}
+ if(d.dsort){dashSort=(dashSort+1)%4;renderDash();return}
  if(d.dr){dashRange=["30d","12w","12m"][((["30d","12w","12m"].indexOf(dashRange))+1)%3];renderDash();return}
  if(d.dh){dashHabit=dashHabit===d.dh?null:d.dh;renderDash();return}
  
