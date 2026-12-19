@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-settings-sheet-composition-70">
+<meta name="habitrack-build" content="time-picker-settings-sheet-composition-71">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -888,7 +888,7 @@ function renderSet(){
  else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div><div class="sz"><button class="mb" data-cp="cat_${c.id}">${l.cp}</button><button class="mb" data-ps="cat_${c.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(c.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(c.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${c.id}:${x.id}" aria-label="${l.dc}">×</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${c.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${c.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`:"";}
  else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font"));if(d)available.push(nav("el:"+key+":size","Size"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity"));if(key!=="timePicker")available.push(nav("el:"+key+":color","Color"));h=list(available);}
  else if(isSetting&&(EL.some(e=>e[0]===key)||key==="timePicker")){
-  const e=EL.find(x=>x[0]===key),d=e[2],a=e[3],b=e[4];
+  const e=EL.find(x=>x[0]===key),d=e&&e[2],a=e&&e[3],b=e&&e[4];
   if(setting==="font")h=`<div class="fs">${FONT_OPTIONS.map(font=>`<button data-efc="${key}:${font}" aria-pressed="${(u.fonts[key]||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
   if(setting==="size"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Thickness</span><output>${u.ln||1}px</output></div><div class="sz"><input type="range" min="0.5" max="4" step="0.5" value="${u.ln||1}" data-z="ln" aria-label="Thickness"><output>${u.ln||1}px</output></div><div class="sz"><button class="mb" data-szc="ln">${l.cps}</button><button class="mb" data-szp="ln" ${clipS!=null?"":"disabled"}><span class="szv">${clipS!=null?clipS+"px":""}</span>${l.pss}</button></div></div>`;
   else if(setting==="size"&&d)h=`<div class="rw"><div class="rh"><span>Size</span><output>${u.sz[key]||d}px</output></div><div class="sz"><input type="range" min="${a}" max="${b}" step="1" value="${u.sz[key]||d}" data-z="${key}" aria-label="Size"><output>${u.sz[key]||d}px</output></div><div class="sz"><button class="mb" data-szc="${key}">${l.cps}</button><button class="mb" data-szp="${key}" ${clipS!=null?"":"disabled"}><span class="szv">${clipS!=null?clipS+"px":""}</span>${l.pss}</button></div></div>`;
