@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-default-items-rows-rebuilt-direct-cell-events-59">
+<meta name="habitrack-build" content="wake-sleep-table-rows-removed-60">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -530,9 +530,9 @@ function render(){
  barUI();if(pgN==="dash"){$("#mt").textContent=l.dash;$("#yr").textContent=now.getDate()+" "+l.mo[now.getMonth()]+" "+now.getFullYear()}
  if(pgN==="dash")renderDash();else if(pgN==="cal")renderCal();
  const old=$("#tw"),sl=old?old.scrollLeft:0;
- let hd="",bd="",rw="",rs="";
+ let hd="",bd="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d);
-  hd+=`<th scope="col" class="${[0,6].includes(new Date(y,m,d).getDay())?"we":""}${k===tk?" td":""}${d%7===0&&d<n?" wb":""}"><i>${l.wd[new Date(y,m,d).getDay()]}</i><b>${d}</b></th>`;rw+=tcell("w",k,d,y,m,tk);rs+=tcell("s",k,d,y,m,tk)}
+  hd+=`<th scope="col" class="${[0,6].includes(new Date(y,m,d).getDay())?"we":""}${k===tk?" td":""}${d%7===0&&d<n?" wb":""}"><i>${l.wd[new Date(y,m,d).getDay()]}</i><b>${d}</b></th>`}
  let wr="";for(let q=1;q<=Math.ceil(n/7);q++){const a=(q-1)*7+1,b=Math.min(q*7,n),len=b-a+1,cw=y===now.getFullYear()&&m===now.getMonth()&&now.getDate()>=a&&now.getDate()<=b;wr+=`<th class="wkh${b<n?" wb":""}${cw?" nowk":""}" colspan="${len}" scope="colgroup"><span>W${q}</span></th>`}
  const grp=[...S.cats.map(c=>[c,catHabits(c)]),[null,S.habits.filter(h=>!S.cats.some(c=>c.id===h.cat))]];
  const bgh=curHex("--bg");
@@ -547,16 +547,9 @@ function render(){
  const pencilIcon=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4z"/><path d="m14.8 5.7 3.5 3.5M4 21h16"/></svg>`;
  let pastJ="",editJ="";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d),available=k<=tk,isToday=k===tk;const entry=S.journals[k],written=!!(entry&&((entry.title||"").trim()||(entry.text||"").trim()));pastJ+=`<td>${available?`<button type="button" class="jcell ${written?"written":"blank"}" data-journal="${k}" aria-label="${l.pastJournal}, ${d} ${l.mo[m]}">${bookIcon}</button>`:""}</td>`;editJ+=`<td>${available?`<button type="button" class="jcell" data-journal-edit="${k}" aria-label="${l.writeJournal}, ${d} ${l.mo[m]}">${pencilIcon}</button>`:""}</td>`}
- const wakeRow=defaultTimeRow("w",Array.from({length:n},(_,i)=>i+1),y,m,tk),sleepRow=defaultTimeRow("s",Array.from({length:n},(_,i)=>i+1),y,m,tk);
  if(!S.habits.length)bd=`<tbody class="empty-habits"><tr><td class="none" colspan="${n+1}">${l.none}</td></tr></tbody>`;
- $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr></thead>${wakeRow}${bd}${sleepRow}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr></tfoot></table></div>`;
+ $("#v").innerHTML=`<div class="tw" id="tw"><table><thead><tr class="wkr"><th class="nm"><span class="cl2">${l.wkl}</span></th>${wr}</tr><tr class="jr"><th class="nm"><span class="cl2">Journal</span></th>${pastJ}</tr><tr><th class="nm"><span class="cl2">${l.dd}</span></th>${hd}</tr></thead>${bd}<tfoot><tr class="jr"><th class="nm"><span class="cl2">Write</span></th>${editJ}</tr></tfoot></table></div>`;
  const tw=$("#tw");
- let timeCellOpenedAt=0;
- tw.querySelectorAll("button[data-tm]").forEach(button=>{
-  const activate=e=>{if(button.disabled||orgOn)return;e.preventDefault();e.stopPropagation();timeCellOpenedAt=Date.now();openTime(button.dataset.tm,button.dataset.k)};
-  button.addEventListener("pointerup",activate,true);
-  button.addEventListener("click",e=>{if(Date.now()-timeCellOpenedAt<700)return;activate(e)},true);
- });
  if(scr){scr=false;tw.scrollLeft=(y===now.getFullYear()&&m===now.getMonth())?Math.max(0,(now.getDate()-3)*36):0}
  else tw.scrollLeft=sl}
 
