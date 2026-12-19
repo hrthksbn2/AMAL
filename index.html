@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="picker-colon-time-row-bottom-actions-97">
+<meta name="habitrack-build" content="picker-wheels-left-arrows-no-colon-98">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -460,10 +460,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
  #tsh .ts-wheel-pad{height:22px}
  #tsh .ts-wheel-selection{top:22px;height:22px;border:0!important;border-radius:0;background:transparent!important}
  #tsh .ts-wheel-wrap{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0}
- #tsh .ts-wheel-wrap::after{content:none!important;display:none!important}
  #tsh .ts-wheel-item{height:22px;font-size:15px;padding-left:0;box-sizing:border-box}
  #tsh .ts-wheel-item[aria-selected=true]{font-size:18px}
- #tsh .ts-wheel-separator{position:absolute;top:248px;left:calc(14px + (100% - 58px)/3 + 7px);transform:translate(-50%,-50%);font-size:17px;line-height:1;z-index:2;pointer-events:none}
+ #tsh .ts-wheel-wrap::after{content:"›";position:absolute;left:2px;top:33px;transform:translateY(-50%);font-size:15px;line-height:1;font-weight:700;z-index:3;pointer-events:none}
  #tsh .ap-wheel-wrap{flex:none;max-width:none;margin:0}
  #tsh .ap{display:none}
  #tsh #tsErr{margin:0 0 6px;font-size:11px}
@@ -477,7 +476,6 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
  #tsh .ts-group{padding:12px 8px;margin-bottom:0}
   #tsh .ts-picker-grid{gap:10px}
  #tsh .ts-picker-col{gap:34px}
- #tsh .ts-wheel-separator{left:calc(12px + (100% - 46px)/3 + 5px)}
  #tsh .ts-wheels{gap:4px}
  #tsh .ts-time-controls{gap:8px}
  #tsh .ts-time-wheels .ts-wheel-wrap{max-width:82px}
@@ -520,7 +518,6 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div class="ts-picker-col"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsDayWheel" data-wheel="day" aria-label="Date"></div></div><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsHourWheel" data-wheel="hour" aria-label="Hour"></div></div></div>
 <div class="ts-picker-col"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsMinuteWheel" data-wheel="minute" aria-label="Minute"></div></div></div>
 <div class="ts-picker-col"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsYearWheel" data-wheel="year" aria-label="Year"></div></div><div class="ts-wheel-wrap ap-wheel-wrap"><div class="ts-wheel" id="tsApWheel" data-wheel="ap" aria-label="AM or PM"></div></div></div>
-<span class="ts-wheel-separator">:</span>
 </section>
 <p id="tsErr" role="alert"></p>
 <div class="ts-actions"><button class="btn" id="tsv"></button><div class="ts-secondary-actions"><button class="btn ghost" id="tcl"></button><button class="btn ghost" id="tcn"></button></div></div>
