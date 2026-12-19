@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="trend-vertical-axis-date-labels-shift-right-1-5px-44">
+<meta name="habitrack-build" content="dashboard-axis-lines-unified-one-pixel-stroke-45">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -839,7 +839,7 @@ function chartSVG(data){
  let bars="";
  data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),x=xAt(i)-bw/2;for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap,color=d.colors&&d.colors[q]?d.colors[q]:"var(--c-dch)";bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="${color}" shape-rendering="crispEdges"/>`}});
  const labelY=base+20,lab=data.map((d,i)=>{const cx=xAt(i)+1.5;return `<text x="${cx.toFixed(1)}" y="${labelY}" text-anchor="middle" transform="rotate(-90 ${cx.toFixed(1)} ${labelY})" font-size="6" fill="currentColor">${d.day||d.l}</text>`}).join("");const bands=data[0]&&data[0].monthKey?monthBands(data,xAt,base+7,base+34):{indicators:"",names:""};
- return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${bands.indicators}${lab}${bands.names}</svg>`}
+ return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/>${bars}${bands.indicators}${lab}${bands.names}</svg>`}
 function sleepChartSVG(){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
  const W=340,pl=48,pr=8,pt=12,pb=42,ph=156,base=pt+ph/2,pixel=4.5,gap=2,monthBoundaryGap=8.5,unit=pixel+gap,days=[],offset=pl+8;
