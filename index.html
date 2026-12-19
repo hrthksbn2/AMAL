@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-clean-centred-arrows-85">
+<meta name="habitrack-build" content="time-picker-compact-wheel-spacing-86">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -261,7 +261,7 @@ th.dg{z-index:7}
 .ts-wheels{display:flex;align-items:center;justify-content:center;gap:8px;perspective:700px}.ts-wheel-wrap{min-width:0;flex:1;text-align:center}.ts-wheel-wrap>span{display:block;font-size:9px;letter-spacing:.12em;color:var(--mute);margin-bottom:5px}
 .ts-wheel{height:200px;max-width:100%;overflow-y:scroll;overflow-x:hidden;position:relative;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scroll-snap-type:none;scrollbar-width:none;perspective:700px;mask-image:linear-gradient(to bottom,transparent 0%,#000 23%,#000 77%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 23%,#000 77%,transparent 100%)}
 .ts-wheel::-webkit-scrollbar{display:none}.ts-wheel-pad{height:80px;pointer-events:none;scroll-snap-align:none}
-.ts-wheel-item{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:none;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);opacity:1!important;transform-origin:center center;will-change:transform,opacity;backface-visibility:hidden}
+.ts-wheel-item{height:30px;display:flex;align-items:center;justify-content:center;scroll-snap-align:none;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);transform-origin:center center;will-change:transform,opacity;backface-visibility:hidden}
 .ts-wheel-item[aria-selected=true]{color:var(--ink);font-size:23px;font-weight:800}.ts-wheel-selection{position:absolute;left:0;right:0;top:80px;height:40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);pointer-events:none;z-index:1}
 .ts-wheel-separator{font-size:24px;font-weight:500;padding-top:14px;flex:0 0 12px}
 .ts-date-wheels .ts-wheel-item{font-size:16px}.ts-date-wheels .ts-wheel-item[aria-selected=true]{font-size:19px}
@@ -414,7 +414,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #tsh .ts-group-title{font-size:9px;letter-spacing:.13em;margin:0 0 5px}
 #tsh .ts-wheels{gap:6px}
 #tsh .ts-wheel{height:136px}
-#tsh .ts-wheel-pad{height:48px}
+#tsh .ts-wheel-pad{height:53px}
 #tsh .ts-wheel-selection{top:48px;height:40px}
 #tsh .ts-wheel-item{font-size:16px}
 #tsh .ts-wheel-item[aria-selected=true]{font-size:20px}
@@ -453,7 +453,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #tsh .ts-wheels{gap:8px}
 #tsh .ts-wheel{height:136px}
 #tsh .ts-wheel-pad{height:48px}
-#tsh .ts-wheel-selection{top:48px;height:40px;border:0!important;border-radius:0;background:transparent!important}
+#tsh .ts-wheel-selection{top:53px;height:30px;border:0!important;border-radius:0;background:transparent!important}
 #tsh .ts-wheel-wrap{position:relative}
  #tsh .ts-wheel-wrap::after{content:"›";position:absolute;left:5px;top:79px;transform:translateY(-50%);z-index:3;pointer-events:none;font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
  #tsh .ap{position:relative}
@@ -908,13 +908,13 @@ function syncAp(){document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribu
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
-const TS_ROW=40,TS_PAD=48,tsWheelTimers=new WeakMap();
+const TS_ROW=30,TS_PAD=53,tsWheelTimers=new WeakMap();
 function tsDaysInMonth(y,m){return new Date(y,m+1,0).getDate()}
 function tsWheelMarkup(values,selected){return '<div class="ts-wheel-pad" style="height:'+TS_PAD+'px"></div>'+values.map(v=>'<div class="ts-wheel-item" data-value="'+v.value+'" aria-selected="'+(v.value===selected?'true':'false')+'">'+v.label+'</div>').join("")+'<div class="ts-wheel-pad" style="height:'+TS_PAD+'px"></div><div class="ts-wheel-selection" style="top:'+TS_PAD+'px"></div>'}
 function tsSetWheel(id,values,selected){const el=$("#"+id);el.innerHTML=tsWheelMarkup(values,selected);el.scrollTop=Math.max(0,values.findIndex(v=>v.value===selected))*TS_ROW;tsWheelPaint(el)}
 function tsWheelValues(id){return Array.from($("#"+id).querySelectorAll(".ts-wheel-item"))}
 function tsWheelRead(id){const el=$("#"+id),items=tsWheelValues(id);if(!items.length)return NaN;const index=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/TS_ROW)));return Number(items[index].dataset.value)}
-function tsWheelPaint(el){const items=tsWheelValues(el.id),pos=el.scrollTop/TS_ROW;items.forEach((item,i)=>{const d=i-pos,angle=Math.max(-68,Math.min(68,d*19));item.style.transform='rotateX('+(-angle)+'deg) translateZ(0)';item.style.opacity=String(Math.max(.18,1-Math.abs(d)*.22));item.setAttribute("aria-selected",String(Math.abs(d)<.5))})}
+function tsWheelPaint(el){const items=tsWheelValues(el.id),pos=el.scrollTop/TS_ROW;items.forEach((item,i)=>{const d=i-pos,dist=Math.abs(d),angle=Math.max(-68,Math.min(68,d*19)),scale=Math.pow(.7,dist);item.style.transform='rotateX('+(-angle)+'deg) scale('+scale+') translateZ(0)';item.style.opacity=String(scale);item.setAttribute("aria-selected",String(dist<.5))})}
 function tsUpdateDateFromWheel(kind){const day=tsWheelRead("tsDayWheel"),month=tsWheelRead("tsMonthWheel"),year=tsWheelRead("tsYearWheel"),days=tsDaysInMonth(year,month),d=Math.min(day,days),dayItems=tsWheelValues("tsDayWheel");tsBaseDate=new Date(year,month,d);if(dayItems.length!==days||d!==day)tsSetWheel("tsDayWheel",Array.from({length:days},(_,i)=>({value:i+1,label:String(i+1)})),d);$("#tsErr").textContent=""}
 function tsInitWheels(){const y=tsBaseDate.getFullYear(),m=tsBaseDate.getMonth(),d=tsBaseDate.getDate(),minYear=Math.min(1900,y-100),maxYear=Math.max(2100,y+20),months=Array.from({length:12},(_,i)=>({value:i,label:new Date(2020,i,1).toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{month:"short"})}));tsSetWheel("tsDayWheel",Array.from({length:tsDaysInMonth(y,m)},(_,i)=>({value:i+1,label:String(i+1)})),d);tsSetWheel("tsMonthWheel",months,m);tsSetWheel("tsYearWheel",Array.from({length:maxYear-minYear+1},(_,i)=>({value:minYear+i,label:String(minYear+i)})),y);tsSetWheel("tsHourWheel",Array.from({length:12},(_,i)=>({value:i+1,label:p2(i+1)})),tsHour);tsSetWheel("tsMinuteWheel",Array.from({length:60},(_,i)=>({value:i,label:p2(i)})),tsMinute)}
 const tsWheelTouching=new WeakSet();
