@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-chart-date-month-ruler-bands-35">
+<meta name="habitrack-build" content="dashboard-wakeup-sleep-first-tight-chart-label-spacing-36">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -830,16 +830,16 @@ function trendData(r,hid){
 function monthBands(data,xAt,yLine,yText){let out="",i=0;while(i<data.length){let j=i;while(j+1<data.length&&data[j+1].monthKey===data[i].monthKey)j++;const x1=xAt(i),x2=xAt(j),mid=(x1+x2)/2,span=x2-x1,label=span<42?data[i].monthLabel.slice(0,3):data[i].monthLabel;out+='<path d="M'+x1.toFixed(1)+' '+yLine+'v-3 M'+x1.toFixed(1)+' '+(yLine-3)+'H'+x2.toFixed(1)+' M'+x2.toFixed(1)+' '+(yLine-3)+'v3" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width=".8"/><text x="'+mid.toFixed(1)+'" y="'+yText+'" text-anchor="middle" font-size="6" fill="currentColor">'+label+'</text>';i=j+1}return out}
 function chartSVG(data){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
- const W=340,pl=30,pr=8,pt=6,pb=82,iw=W-pl-pr,n=data.length,maxScale=Math.max(1,S.habits.length),gap=1,pixel=3.4,unit=pixel+gap,ih=maxScale*pixel+(maxScale-1)*gap,Ht=pt+ih+pb,bw=pixel,total=n*bw+(n-1)*gap,offset=pl+8,base=pt+ih;
+ const W=340,pl=30,pr=8,pt=6,pb=48,iw=W-pl-pr,n=data.length,maxScale=Math.max(1,S.habits.length),gap=1,pixel=3.4,unit=pixel+gap,ih=maxScale*pixel+(maxScale-1)*gap,Ht=pt+ih+pb,bw=pixel,total=n*bw+(n-1)*gap,offset=pl+8,base=pt+ih;
  const ticks=[0,Math.ceil(maxScale/2),maxScale].filter((v,i,a)=>a.indexOf(v)===i);
  const grid=ticks.map(v=>{const yy=base-v*unit;return `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" font-size="8" fill="currentColor">${v}</text>`}).join("");
  let bars="";
  data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),x=offset+i*(bw+gap);for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
- const xAt=i=>offset+i*(bw+gap)+bw/2;const lab=data.map((d,i)=>`<text transform="translate(${xAt(i).toFixed(1)},${base+44}) rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">${d.day||d.l}</text>`).join("");const bands=data[0]&&data[0].monthKey?monthBands(data,xAt,base+57,base+72):"";
+ const xAt=i=>offset+i*(bw+gap)+bw/2;const lab=data.map((d,i)=>`<text transform="translate(${xAt(i).toFixed(1)},${base+20}) rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">${d.day||d.l}</text>`).join("");const bands=data[0]&&data[0].monthKey?monthBands(data,xAt,base+28,base+40):"";
  return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${lab}${bands}</svg>`}
 function sleepChartSVG(){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
- const W=340,pl=38,pr=8,pt=12,pb=82,iw=W-pl-pr,ph=136,base=pt+ph/2,pixel=3.4,gap=1,unit=pixel+gap,days=[],total=30*pixel+29*gap,offset=pl+8;
+ const W=340,pl=38,pr=8,pt=12,pb=48,iw=W-pl-pr,ph=136,base=pt+ph/2,pixel=3.4,gap=1,unit=pixel+gap,days=[],total=30*pixel+29*gap,offset=pl+8;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());start.setDate(start.getDate()-29);
  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),tm=S.tm[k]||{};days.push({k,day:String(d.getDate()),month:d.getMonth(),year:d.getFullYear(),monthLabel:L().mo[d.getMonth()],monthKey:d.getFullYear()+"-"+d.getMonth(),w:tm.w||null,s:tm.s||null})}
  const x=i=>offset+i*unit+pixel/2;
@@ -856,7 +856,7 @@ function sleepChartSVG(){
   }
   return out;
  }).join("");
- const labels=days.map((d,i)=>'<text transform="translate('+x(i).toFixed(1)+','+(pt+ph+20)+') rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">'+d.day+'</text>').join("");const bands=monthBands(days,x,pt+ph+57,pt+ph+72);
+ const labels=days.map((d,i)=>'<text transform="translate('+x(i).toFixed(1)+','+(pt+ph+20)+') rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">'+d.day+'</text>').join("");const bands=monthBands(days,x,pt+ph+28,pt+ph+40);
  return '<div class="sleep-legend" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif"><span><i style="--sc:var(--ac)"></i>'+L().tmw+'</span><span><i style="--sc:var(--c-dch)"></i>'+L().tms+'</span></div><svg viewBox="0 0 '+W+' '+(pt+ph+pb)+'" class="sleep-chart" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif" role="img" aria-label="Pixel columns showing wake times below and sleep times above the 1 PM horizontal reference line. Each pixel represents one hour.">'+grid+'<line x1="'+pl+'" x2="'+pl+'" y1="'+pt+'" y2="'+(pt+ph)+'" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+base+'" y2="'+base+'" stroke="currentColor" stroke-width="1" stroke-opacity=".32" shape-rendering="crispEdges"/>'+pixels("s","var(--c-dch)")+pixels("w","var(--ac)")+labels+bands+'</svg>';
 }
 function durAvg(p){let tot=0,c=0;for(const k of rng(p)){const sl=(S.tm[k]||{}).s,d=new Date(k+"T00:00:00");d.setDate(d.getDate()+1);const w=(S.tm[key(d)]||{}).w;if(!sl||!w)continue;const a=sl.split(":").map(Number),b=w.split(":").map(Number),m=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
@@ -887,8 +887,9 @@ function renderDash(){
  const sel=S.habits.find(h=>h.id===dashHabit);if(dashHabit&&!sel)dashHabit=null;
  $("#dash").innerHTML=`<div class="dwrap"><div class="fcg">${cards}</div>
  <div class="fs drp"><p class="dh">${l.dtr} \u00b7 ${sel?esc(sel.n):l.dall} \u00b7 ${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}</p><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}" title="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
- ${chartSVG(trendData(dashRange,sel?sel.id:null))}
  <p class="dh">${l.n_ws} · 30 ${S.lang==="ms"?"hari":"days"}</p>${sleepChartSVG()}
+ <div class="fs drp"><p class="dh">${l.dtr} · ${sel?esc(sel.n):l.dall} · ${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}</p><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}" title="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
+ ${chartSVG(trendData(dashRange,sel?sel.id:null))}
  <div class="fs drp"><p class="dh">${l.dbh} · ${["Default","Most active","Least active","Most consistent"][dashSort]}</p><button data-dsort="cycle" aria-label="${["Default","Most active","Least active","Most consistent"][dashSort]}" title="${["Default","Most active","Least active","Most consistent"][dashSort]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
  ${dashSorted().map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span class="hb-label">${esc(h.n)}</span><i class="hb-bar"><u style="width:${v}%"></u></i><span class="hb-pct">${v}%</span></button>`}).join("")}</div>`}
 function renderCal(){
