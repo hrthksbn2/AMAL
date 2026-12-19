@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-fraction-from-baseline-by-habit-square-4-5x4-5-two-rows-41">
+<meta name="habitrack-build" content="wake-sleep-12pm-centre-24-hour-axis-hourly-ticks-date-pixel-alignment-42">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -839,16 +839,18 @@ function chartSVG(data){
  return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${bands.indicators}${lab}${bands.names}</svg>`}
 function sleepChartSVG(){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
- const W=340,pl=38,pr=8,pt=12,pb=42,iw=W-pl-pr,ph=136,base=pt+ph/2,pixel=4.5,gap=2,monthBoundaryGap=8.5,unit=pixel+gap,days=[],total=30*pixel+29*gap,offset=pl+8;
+ const W=340,pl=38,pr=8,pt=12,pb=42,ph=156,base=pt+ph/2,pixel=4.5,gap=2,monthBoundaryGap=8.5,unit=pixel+gap,days=[],offset=pl+8;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());start.setDate(start.getDate()-29);
  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),tm=S.tm[k]||{};days.push({k,day:String(d.getDate()),month:d.getMonth(),year:d.getFullYear(),monthLabel:L().mo[d.getMonth()],monthKey:d.getFullYear()+"-"+d.getMonth(),w:tm.w||null,s:tm.s||null})}
  const x=i=>offset+i*unit+days.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey!==days[k].monthKey?monthBoundaryGap-gap:0),0)+pixel/2;
  const mins=t=>{const q=t.split(":").map(Number);return q[0]*60+q[1]};
- const ticks=[{v:60,l:"1 AM"},{v:420,l:"7 AM"},{v:780,l:"1 PM"},{v:1140,l:"7 PM"},{v:1500,l:"1 AM"}];
- const grid=ticks.map(t=>{const yy=base-((t.v-780)/60)*unit;return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" stroke-opacity="'+(t.v===780?".32":".10")+'"/><text x="'+(pl-7)+'" y="'+(yy+3)+'" text-anchor="end" font-size="8" fill="currentColor">'+t.l+'</text>'}).join("");
+ const ticks=Array.from({length:25},(_,i)=>{const h=i-12;return {h,l:String((12+h+12)%12||12)}});
+ const grid=ticks.map(t=>{const yy=base-t.h*unit,opacity=t.h===0?".38":(t.h>0?".15":".10");return '<line x1="'+(pl-3)+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" stroke-opacity="'+opacity+'" shape-rendering="crispEdges"/><text x="'+(pl-7)+'" y="'+(yy+2.2)+'" text-anchor="end" font-size="6" fill="currentColor">'+t.l+'</text>'}).join("");
  const pixels=(key,color)=>days.map((d,i)=>{
   if(!d[key])return "";
-  const delta=(mins(d[key])-780)/60,abs=Math.abs(delta),count=Math.floor(abs),fraction=abs-count,xx=x(i)-pixel/2;
+  let delta=(mins(d[key])-720)/60;
+  if(delta===-12&&key==="s")delta=12;
+  const abs=Math.abs(delta),count=Math.floor(abs),fraction=abs-count,cx=x(i),xx=cx-pixel/2;
   let out="";
   for(let q=0;q<count;q++){
    const yy=delta>=0?base-(q+1)*unit:base+1+q*unit;
@@ -860,8 +862,10 @@ function sleepChartSVG(){
   }
   return out;
  }).join("");
- const labels=days.map((d,i)=>'<text transform="translate('+x(i).toFixed(1)+','+(pt+ph+20)+') rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">'+d.day+'</text>').join("");const bands=monthBands(days,x,pt+ph+7,pt+ph+34);
- return '<div class="sleep-legend" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif"><span><i style="--sc:var(--ac)"></i>'+L().tmw+'</span><span><i style="--sc:var(--c-dch)"></i>'+L().tms+'</span></div><svg viewBox="0 0 '+W+' '+(pt+ph+pb)+'" class="sleep-chart" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif" role="img" aria-label="Pixel columns showing wake times below and sleep times above the 1 PM horizontal reference line. Each pixel represents one hour.">'+grid+'<line x1="'+pl+'" x2="'+pl+'" y1="'+pt+'" y2="'+(pt+ph)+'" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+base+'" y2="'+base+'" stroke="currentColor" stroke-width="1" stroke-opacity=".32" shape-rendering="crispEdges"/>'+pixels("s","var(--c-dch)")+pixels("w","var(--ac)")+bands.indicators+labels+bands.names+'</svg>';
+ const labelY=pt+ph+20;
+ const labels=days.map((d,i)=>{const cx=x(i);return '<text x="'+cx.toFixed(1)+'" y="'+labelY+'" text-anchor="middle" transform="rotate(-90 '+cx.toFixed(1)+' '+labelY+')" font-size="5" fill="currentColor">'+d.day+'</text>'}).join("");
+ const bands=monthBands(days,x,pt+ph+7,pt+ph+34);
+ return '<div class="sleep-legend" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif"><span><i style="--sc:var(--ac)"></i>'+L().tmw+'</span><span><i style="--sc:var(--c-dch)"></i>'+L().tms+'</span></div><svg viewBox="0 0 '+W+' '+(pt+ph+pb)+'" class="sleep-chart" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif" role="img" aria-label="Wake and sleep pixel columns on a 24-hour scale centred on 12 PM. Hours above the centre are PM and hours below are AM. Each pixel represents one hour.">'+grid+'<line x1="'+pl+'" x2="'+pl+'" y1="'+pt+'" y2="'+(pt+ph)+'" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+base+'" y2="'+base+'" stroke="currentColor" stroke-width="1" stroke-opacity=".5" shape-rendering="crispEdges"/>'+pixels("s","var(--c-dch)")+pixels("w","var(--ac)")+bands.indicators+labels+bands.names+'</svg>';
 }
 function durAvg(p){let tot=0,c=0;for(const k of rng(p)){const sl=(S.tm[k]||{}).s,d=new Date(k+"T00:00:00");d.setDate(d.getDate()+1);const w=(S.tm[key(d)]||{}).w;if(!sl||!w)continue;const a=sl.split(":").map(Number),b=w.split(":").map(Number),m=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
 function perfectDays(){const ids=S.habits.map(h=>h.id);if(!ids.length)return 0;let c=0;for(const k of rng(3))if(dayPct(k,ids)===1)c++;return c}
