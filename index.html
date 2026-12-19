@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="by-habit-bar-right-aligned-wake-sleep-fractional-hour-pixels-40">
+<meta name="habitrack-build" content="wake-sleep-fraction-from-baseline-by-habit-square-4-5x4-5-two-rows-41">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -314,8 +314,8 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 .sleep-chart{display:block;width:100%;height:auto;color:var(--c-dcl)}.sleep-legend{display:flex;gap:18px;align-items:center;padding:7px 4px 2px;font-size:10px;color:var(--c-dcl)}.sleep-legend span{display:inline-flex;align-items:center;gap:6px}.sleep-legend i{display:inline-block;width:7px;height:7px;background:var(--sc);shape-rendering:crispEdges}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--th);background:none;text-align:left;font-size:var(--s-dhr,12px);font-family:inherit;cursor:pointer;color:var(--c-dhr)}
 .hb .hb-label{display:block;min-width:0;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hb .hb-bar{display:block;width:70%;justify-self:end;height:9px;min-width:0;background-color:color-mix(in srgb,var(--ink) 10%,var(--bg));background-image:repeating-linear-gradient(to right,transparent 0 4.5px,var(--bg) 4.5px 6.5px),repeating-linear-gradient(to bottom,transparent 0 4.5px,var(--bg) 4.5px 6.5px);overflow:hidden}
-.hb .hb-bar u{display:block;height:9px;background-color:var(--ck);background-image:repeating-linear-gradient(to right,transparent 0 4.5px,var(--bg) 4.5px 6.5px),repeating-linear-gradient(to bottom,transparent 0 4.5px,var(--bg) 4.5px 6.5px);border-radius:0}
+.hb .hb-bar{display:block;width:70%;justify-self:end;height:11px;min-width:0;background-color:color-mix(in srgb,var(--ink) 10%,var(--bg));background-image:repeating-linear-gradient(to right,transparent 0 4.5px,var(--bg) 4.5px 6.5px),repeating-linear-gradient(to bottom,transparent 0 4.5px,var(--bg) 4.5px 6.5px);overflow:hidden}
+.hb .hb-bar u{display:block;height:11px;background-color:var(--ck);background-image:repeating-linear-gradient(to right,transparent 0 4.5px,var(--bg) 4.5px 6.5px),repeating-linear-gradient(to bottom,transparent 0 4.5px,var(--bg) 4.5px 6.5px);border-radius:0}
 .hb .hb-pct{display:block;font:inherit;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit;color:inherit;white-space:nowrap;text-align:right}
 .hb.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
 .cwh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;font-size:var(--s-kwd,10px);text-align:center;color:var(--c-kwd)}
@@ -855,7 +855,7 @@ function sleepChartSVG(){
    out+='<rect x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+pixel+'" height="'+pixel+'" fill="'+color+'" shape-rendering="crispEdges"/>';
   }
   if(fraction>0.001){
-   const yy=delta>=0?base-(count+1)*unit:base+1+count*unit+pixel*(1-fraction);
+   const yy=delta>=0?base-(count+1)*unit+pixel*(1-fraction):base+1+count*unit;
    out+='<rect x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+pixel+'" height="'+(pixel*fraction).toFixed(2)+'" fill="'+color+'" shape-rendering="crispEdges"/>';
   }
   return out;
