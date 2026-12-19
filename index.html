@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-table-row-event-date-free-time-selection-51">
+<meta name="habitrack-build" content="wake-sleep-event-chronology-minimum-grey-future-dates-52">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -265,7 +265,7 @@ th.dg{z-index:7}
 .tswheel:before{content:"";position:absolute;z-index:1;left:0;right:0;top:42px;height:42px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);pointer-events:none;opacity:.28}
 .tswheel-track{display:flex;flex-direction:column;padding:42px 0}
 .tswheel-item{height:42px;flex:0 0 42px;display:grid;place-items:center;font-size:24px;font-weight:500;scroll-snap-align:center;scroll-snap-stop:always;opacity:.38}
-.tswheel-item.active{opacity:1}
+.tswheel-item.active{opacity:1}.tswheel-item.disabled{opacity:.12}
 #tsHourWheel{width:88px}#tsMinuteWheel{width:72px}
 .ap{display:flex;justify-content:center;gap:10px;margin:0 0 16px}
 .ap button{height:34px;min-width:76px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:none;color:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -805,12 +805,12 @@ function renderSet(){
  if(setting==="color"&&EL.some(e=>e[0]===key))openPk(key);
  if(pg==="popup:main"||pg==="popup:secondary")openPk(pg==="popup:main"?"holdMain":"holdSecond");
 }$("#sb").addEventListener("input",e=>{const jlo=e.target.dataset.jlo;if(jlo){S.ui.jlo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const aw=e.target.dataset.aw;if(aw){S.ui.aw=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyUI();save();return}const lo=e.target.dataset.lo;if(lo){S.ui.lo=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const w=e.target.dataset.w;if(w){S.ui.wo=+e.target.value;e.target.closest(".rw").querySelector("output").textContent=wLbl(L(),S.ui.wo);applyUI();save();return}const ssl=e.target.dataset.ssl;if(ssl){const q=ssl.split(":"),c=S.cats.find(x=>x.id===q[0]),x=c&&(c.subs||[]).find(y=>y.id===q[1]);if(x){x.s=+e.target.value;e.target.nextElementSibling.textContent=x.s+"%";const dt=e.target.closest(".rw").querySelector(".dotc");if(dt)dt.style.background=mixc(c.col,x.s);save();render()}return}const cn=e.target.dataset.cn;if(cn){S.cats.find(c=>c.id===cn).n=e.target.value;save();render();return}const op=e.target.dataset.opacity;if(op){S.ui.opacity=S.ui.opacity||{};S.ui.opacity[op]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+"%";applyUI();save();return}const z=e.target.dataset.z;if(!z)return;const n=+e.target.value;if(z==="ln")S.ui.ln=n;else S.ui.sz[z]=n;e.target.nextElementSibling.textContent=n+"px";applyUI();save()});
-let tsW=null,tsK=null,tsOriginalK=null,tsBaseDate=null,tsHour=6,tsMinute=0,tsAp="am",tsHourWheelIndex=0,tsMinuteWheelIndex=0,tsWheelTimer=null,tsWheelLock=false;
+let tsW=null,tsK=null,tsOriginalK=null,tsBaseDate=null,tsHour=6,tsMinute=0,tsAp="am",tsHourWheelIndex=0,tsMinuteWheelIndex=0,tsWheelTimer=null,tsWheelLock=false,tsPrevStamp=null;
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
 function tsDateRefresh(){$("#tsDateLabel").textContent=tsDateLabel(tsBaseDate);$("#tsDatePicker").value=tsDateKey(tsBaseDate)}
- $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsDateRefresh();syncAp();$("#tsErr").textContent=""});
+ $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsPrevStamp=tsPredecessor();tsDateRefresh();syncAp();$("#tsErr").textContent=""});
 function tsWheelMarkup(kind,value){
  const track=$("#"+(kind==="hour"?"tsHourTrack":"tsMinuteTrack")),total=kind==="hour"?12:60;
  track.innerHTML=Array.from({length:total*5},(_,i)=>{const v=i%total+ (kind==="hour"?1:0),label=kind==="hour"?String(v):p2(v);return `<div class="tswheel-item" data-value="${v}">${label}</div>`}).join("");
@@ -823,51 +823,80 @@ function tsWheelMarkup(kind,value){
 function tsWheelMark(kind,value){
  const track=$("#"+(kind==="hour"?"tsHourTrack":"tsMinuteTrack"));
  track.querySelectorAll(".tswheel-item").forEach(el=>{const active=+el.dataset.value===value;el.classList.toggle("active",active)});
+ tsRefreshWheelValidity();
 }
-function syncAp(){document.querySelectorAll("[data-ap]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ap===tsAp);b.disabled=false})}
+function tsValidAt(h,m,ap=tsAp,date=tsBaseDate){return tsPrevStamp===null||tsStamp(date,h%12+(ap==="pm"?12:0),m)>tsPrevStamp}
+function tsRefreshWheelValidity(){
+ const hourTrack=$("#tsHourTrack"),minuteTrack=$("#tsMinuteTrack");if(!hourTrack||!minuteTrack||!tsBaseDate)return;
+ hourTrack.querySelectorAll(".tswheel-item").forEach(el=>{const h=+el.dataset.value,valid=tsValidAt(h,59);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
+ minuteTrack.querySelectorAll(".tswheel-item").forEach(el=>{const m=+el.dataset.value,valid=tsValidAt(tsHour,m);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
+}
+function tsPredecessor(){
+ const wanted=tsW==="w"?"s":"w";let best=null;
+ for(const [recordDate,entry] of Object.entries(S.tm||{})){
+  if(recordDate>tsOriginalK||!entry||!entry[wanted])continue;
+  const actualDate=entry[wanted+"Date"]||recordDate,p=actualDate.split("-").map(Number),q=entry[wanted].split(":").map(Number),stamp=new Date(p[0],p[1]-1,p[2],q[0],q[1]).getTime();
+  if(best===null||stamp>best)best=stamp;
+ }
+ return best;
+}
+function tsCandidate(){return tsStamp(tsBaseDate,tsHour%12+(tsAp==="pm"?12:0),tsMinute)}
+function syncAp(){
+ document.querySelectorAll("[data-ap]").forEach(b=>{
+  b.setAttribute("aria-pressed",b.dataset.ap===tsAp);
+  b.disabled=!tsValidAt(tsHour,tsMinute,b.dataset.ap);
+ });
+ tsRefreshWheelValidity();
+}
 function tsSetDateDelta(n){tsBaseDate.setDate(tsBaseDate.getDate()+n);tsDateRefresh()}
 function tsProcessHourScroll(nextIndex){
-  const delta=nextIndex-tsHourWheelIndex;if(!delta)return;
-  const dir=Math.sign(delta),steps=Math.abs(delta);
-  for(let n=0;n<steps;n++){
-   const prev=tsHour,idx=tsHourWheelIndex+dir,now=((idx%12)+12)%12+1,nextDate=new Date(tsBaseDate);let nextAp=tsAp;
-   if(dir>0&&prev===11&&now===12){if(nextAp==="pm")nextDate.setDate(nextDate.getDate()+1);nextAp=nextAp==="am"?"pm":"am"}
-   else if(dir<0&&prev===12&&now===11){if(nextAp==="am")nextDate.setDate(nextDate.getDate()-1);nextAp=nextAp==="am"?"pm":"am"}
-   tsBaseDate=nextDate;tsAp=nextAp;tsHour=now;tsHourWheelIndex=idx;
-  }
-  const total=12;if(tsHourWheelIndex<total||tsHourWheelIndex>=total*4){const idx=total*2+tsHour-1;tsHourWheelIndex=idx;tsWheelLock=true;$("#tsHourWheel").scrollTop(idx*42);tsWheelLock=false}
-  tsWheelMark("hour",tsHour);tsDateRefresh();syncAp();
+ const delta=nextIndex-tsHourWheelIndex;if(!delta)return;
+ const dir=Math.sign(delta),steps=Math.abs(delta);
+ for(let n=0;n<steps;n++){
+  const prev=tsHour,idx=tsHourWheelIndex+dir,now=((idx%12)+12)%12+1,nextDate=new Date(tsBaseDate);let nextAp=tsAp;
+  if(dir>0&&prev===11&&now===12){if(nextAp==="pm")nextDate.setDate(nextDate.getDate()+1);nextAp=nextAp==="am"?"pm":"am"}
+  else if(dir<0&&prev===12&&now===11){if(nextAp==="am")nextDate.setDate(nextDate.getDate()-1);nextAp=nextAp==="am"?"pm":"am"}
+tsBaseDate=nextDate;tsAp=nextAp;tsHour=now;tsHourWheelIndex=idx;
  }
  const total=12;if(tsHourWheelIndex<total||tsHourWheelIndex>=total*4){const idx=total*2+tsHour-1;tsHourWheelIndex=idx;tsWheelLock=true;$("#tsHourWheel").scrollTop(idx*42);tsWheelLock=false}
  tsWheelMark("hour",tsHour);tsDateRefresh();syncAp();
 }
 function tsProcessMinuteScroll(nextIndex){
-  const delta=nextIndex-tsMinuteWheelIndex;if(!delta)return;
-  const nextMinute=((nextIndex%60)+60)%60;tsMinute=nextMinute;tsMinuteWheelIndex=nextIndex;
-  if(tsMinuteWheelIndex<60||tsMinuteWheelIndex>=240){const idx=120+tsMinute;tsMinuteWheelIndex=idx;tsWheelLock=true;$("#tsMinuteWheel").scrollTop(idx*42);tsWheelLock=false}
-  tsWheelMark("minute",tsMinute);syncAp();
+ const delta=nextIndex-tsMinuteWheelIndex;if(!delta)return;
+ const nextMinute=((nextIndex%60)+60)%60;
+ tsMinute=nextMinute;tsMinuteWheelIndex=nextIndex;
+ if(tsMinuteWheelIndex<60||tsMinuteWheelIndex>=240){const idx=120+tsMinute;tsMinuteWheelIndex=idx;tsWheelLock=true;$("#tsMinuteWheel").scrollTop(idx*42);tsWheelLock=false}
+ tsWheelMark("minute",tsMinute);syncAp();
+}
+function tsWheelListener(kind){
+ const wheel=$("#"+(kind==="hour"?"tsHourWheel":"tsMinuteWheel"));
+ wheel.addEventListener("scroll",()=>{
+  if(tsWheelLock)return;clearTimeout(tsWheelTimer);
+  tsWheelTimer=setTimeout(()=>{
+   const idx=Math.round(wheel.scrollTop/42),total=kind==="hour"?12:60,center=idx%total;
+   if(kind==="hour")tsProcessHourScroll(idx);else tsProcessMinuteScroll(idx);
+  },90);
  },{passive:true});
 }
 tsWheelListener("hour");tsWheelListener("minute");
 function openTime(w,k){
-  const l=L(),entry=S.tm[k]||{},t=entry[w];tsW=w;tsK=k;tsOriginalK=k;
-  const dateParts=(entry[w+"Date"]||k).split("-").map(Number);tsBaseDate=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
-  let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
-  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
-  tsWheelMarkup("hour",tsHour);tsWheelMarkup("minute",tsMinute);tsDateRefresh();$("#tsErr").textContent="";
-  $("#tsT").textContent=w==="w"?l.tmw:l.tms;
-  $("#tsv").textContent=l.save;$("#tcl").textContent=l.tcl;$("#tcn").textContent=l.cx;$("#tcl").hidden=!t;
-  syncAp();$("#tsh").hidden=false}
+ const l=L(),t=(S.tm[k]||{})[w];tsW=w;tsK=k;tsOriginalK=k;
+ const p=k.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
+ let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
+ tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
+ tsPrevStamp=tsPredecessor();
  tsWheelMarkup("hour",tsHour);tsWheelMarkup("minute",tsMinute);tsDateRefresh();$("#tsErr").textContent="";
  $("#tsT").textContent=w==="w"?l.tmw:l.tms;
  $("#tsv").textContent=l.save;$("#tcl").textContent=l.tcl;$("#tcn").textContent=l.cx;$("#tcl").hidden=!t;
  syncAp();$("#tsh").hidden=false}
 function saveTime(){
-  const h=tsHour%12+(tsAp==="pm"?12:0),m=tsMinute,value=p2(h)+":"+p2(m),entry=S.tm[tsOriginalK]||(S.tm[tsOriginalK]={});
-  entry[tsW]=value;entry[tsW+"Date"]=tsDateKey(tsBaseDate);save();$("#tsh").hidden=true;render()}
+ const h=tsHour%12+(tsAp==="pm"?12:0),m=tsMinute,candidate=tsStamp(tsBaseDate,h,m),value=p2(h)+":"+p2(m);
+ if(tsPrevStamp!==null&&candidate<=tsPrevStamp){$("#tsErr").textContent=S.lang==="ms"?"Masa mesti selepas rekod Wake Up/Sleep sebelumnya.":"Time must be after the previous Wake Up/Sleep record.";return}
+ const entry=S.tm[tsOriginalK]||(S.tm[tsOriginalK]={});
+ entry[tsW]=value;entry[tsW+"Date"]=tsDateKey(tsBaseDate);save();$("#tsh").hidden=true;render()}
 function clearTime(){
-  if(S.tm[tsOriginalK]){delete S.tm[tsOriginalK][tsW];delete S.tm[tsOriginalK][tsW+"Date"];if(!S.tm[tsOriginalK].w&&!S.tm[tsOriginalK].s)delete S.tm[tsOriginalK]}
-  save();$("#tsh").hidden=true;render()}
+ if(S.tm[tsOriginalK]){delete S.tm[tsOriginalK][tsW];delete S.tm[tsOriginalK][tsW+"Date"];if(!S.tm[tsOriginalK].w&&!S.tm[tsOriginalK].s)delete S.tm[tsOriginalK]}
+ save();$("#tsh").hidden=true;render()}
 let pgN="table",dashRange="30d",dashHabit=null,dashSort=0;
 function dashSorted(){const a=S.habits.slice();if(dashSort===1)a.sort((x,y)=>hPct(y,3)-hPct(x,3));if(dashSort===2)a.sort((x,y)=>hPct(x,3)-hPct(y,3));if(dashSort===3)a.sort((x,y)=>streaks(y)[0]-streaks(x)[0]||hPct(y,3)-hPct(x,3));return a}
 const IC={add:'<path d="M12 5v14M5 12h14"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',tbl:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'};
@@ -902,8 +931,8 @@ function sleepChartSVG(){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
  const W=340,pl=48,pr=8,pt=12,pb=42,ph=156,base=pt+ph/2,pixel=4.5,gap=2,monthBoundaryGap=8.5,unit=pixel+gap,days=[],offset=pl+8;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());start.setDate(start.getDate()-29);
- const actualTimes={};for(const [recordKey,entry] of Object.entries(S.tm||{})){if(!entry)continue;for(const type of ["w","s"]){if(!entry[type])continue;const actualKey=entry[type+"Date"]||recordKey;(actualTimes[actualKey]||(actualTimes[actualKey]={}))[type]=entry[type]}}
-  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),tm=actualTimes[k]||{};days.push({k,day:String(d.getDate()),month:d.getMonth(),year:d.getFullYear(),monthLabel:L().mo[d.getMonth()],monthKey:d.getFullYear()+"-"+d.getMonth(),w:tm.w||null,s:tm.s||null})}
+const actualTimes={};for(const [recordDate,entry] of Object.entries(S.tm||{})){if(!entry)continue;for(const type of ["w","s"]){if(!entry[type])continue;const actualDate=entry[type+"Date"]||recordDate;(actualTimes[actualDate]||(actualTimes[actualDate]={}))[type]=entry[type]}}
+ for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),tm=actualTimes[k]||{};days.push({k,day:String(d.getDate()),month:d.getMonth(),year:d.getFullYear(),monthLabel:L().mo[d.getMonth()],monthKey:d.getFullYear()+"-"+d.getMonth(),w:tm.w||null,s:tm.s||null})}
  const x=i=>offset+i*unit+days.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey!==days[k].monthKey?monthBoundaryGap-gap:0),0)+pixel/2;
  const mins=t=>{const q=t.split(":").map(Number);return q[0]*60+q[1]};
  const ticks=Array.from({length:25},(_,i)=>{const h=i-12;return {h,l:String((12+h+12)%12||12)}});
@@ -929,7 +958,7 @@ function sleepChartSVG(){
  const bands=monthBands(days,x,pt+ph+7,pt+ph+34);
  return '<div class="sleep-legend" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif"><span><i style="--sc:var(--c-tw)"></i>'+L().tmw+'</span><span><i style="--sc:var(--c-ts)"></i>'+L().tms+'</span></div><svg viewBox="0 0 '+W+' '+(pt+ph+pb)+'" class="sleep-chart" style="font-family:&quot;'+axisFont+'&quot;,system-ui,sans-serif" role="img" aria-label="Wake and sleep pixel columns on a 24-hour scale centred on 12 PM. Hours above the centre are PM and hours below are AM. Each pixel represents one hour.">'+grid+'<line x1="'+pl+'" x2="'+pl+'" y1="'+pt+'" y2="'+(pt+ph)+'" stroke="currentColor" stroke-width="1" stroke-opacity=".5" shape-rendering="crispEdges"/><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+base+'" y2="'+base+'" stroke="currentColor" stroke-width="1" stroke-opacity=".5" shape-rendering="crispEdges"/>'+pixels("s","var(--c-ts)")+pixels("w","var(--c-tw)")+bands.indicators+labels+bands.names+'</svg>';
 }
- function durAvg(p){const range=new Set(rng(p)),sleeps=[],wakes=[];for(const [recordKey,entry] of Object.entries(S.tm||{})){if(!entry)continue;for(const type of ["s","w"]){if(!entry[type])continue;const actualKey=entry[type+"Date"]||recordKey,parts=actualKey.split("-").map(Number),q=entry[type].split(":").map(Number),stamp=new Date(parts[0],parts[1]-1,parts[2],q[0],q[1]).getTime();(type==="s"?sleeps:wakes).push({recordKey,stamp})}}let tot=0,c=0;for(const sl of sleeps){if(!range.has(sl.recordKey))continue;const next=wakes.filter(w=>w.stamp>sl.stamp).sort((a,b)=>a.stamp-b.stamp)[0];if(!next)continue;const m=(next.stamp-sl.stamp)/60000;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
+function durAvg(p){const range=new Set(rng(p)),sleeps=[],wakes=[];for(const [recordDate,entry] of Object.entries(S.tm||{})){if(!entry)continue;for(const type of ["s","w"]){if(!entry[type])continue;const actualDate=(entry[type+"Date"]||recordDate).split("-").map(Number),q=entry[type].split(":").map(Number),stamp=new Date(actualDate[0],actualDate[1]-1,actualDate[2],q[0],q[1]).getTime();(type==="s"?sleeps:wakes).push({recordDate,stamp})}}let tot=0,c=0;for(const sl of sleeps){if(!range.has(sl.recordDate))continue;const next=wakes.filter(w=>w.stamp>sl.stamp).sort((a,b)=>a.stamp-b.stamp)[0];if(!next)continue;const m=(next.stamp-sl.stamp)/60000;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
 function perfectDays(){const ids=S.habits.map(h=>h.id);if(!ids.length)return 0;let c=0;for(const k of rng(3))if(dayPct(k,ids)===1)c++;return c}
 function totalTicks(){const ids=new Set(S.habits.map(h=>h.id));let n=0;for(const k in S.logs)for(const id of S.logs[k])if(ids.has(id))n++;return n}
 function bestWd(){const ids=S.habits.map(h=>h.id),sum=Array(7).fill(0),cnt=Array(7).fill(0),t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
