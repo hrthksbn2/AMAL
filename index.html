@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-solid-habit-pixel-cells-contiguous-chart-squares-16">
+<meta name="habitrack-build" content="dashboard-two-row-habit-pixels-spaced-chart-squares-17">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -304,8 +304,8 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 .chart{display:block;width:100%;height:auto;color:var(--c-dcl)}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--th);background:none;text-align:left;font-size:var(--s-dhr,12px);font-family:inherit;cursor:pointer;color:var(--c-dhr)}
 .hb .hb-label{display:block;min-width:0;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hb .hb-bar{display:block;height:4px;min-width:0;background:repeating-linear-gradient(to right,color-mix(in srgb,var(--ink) 10%,transparent) 0 4px,transparent 4px 5px);overflow:hidden}
-.hb .hb-bar u{display:block;height:4px;background:repeating-linear-gradient(to right,var(--ck) 0 4px,transparent 4px 5px);border-radius:0}
+.hb .hb-bar{display:block;height:9px;min-width:0;background-color:color-mix(in srgb,var(--ink) 10%,var(--bg));background-image:repeating-linear-gradient(to right,transparent 0 4px,var(--bg) 4px 5px),repeating-linear-gradient(to bottom,transparent 0 4px,var(--bg) 4px 5px);overflow:hidden}
+.hb .hb-bar u{display:block;height:9px;background-color:var(--ck);background-image:repeating-linear-gradient(to right,transparent 0 4px,var(--bg) 4px 5px),repeating-linear-gradient(to bottom,transparent 0 4px,var(--bg) 4px 5px);border-radius:0}
 .hb .hb-pct{display:block;font:inherit;font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit;color:inherit;white-space:nowrap;text-align:right}
 .hb.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
 .cwh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;font-size:var(--s-kwd,10px);text-align:center;color:var(--c-kwd)}
@@ -817,11 +817,11 @@ function trendData(r,hid){
  else{for(let q=11;q>=0;q--){const s0=new Date(today.getFullYear(),today.getMonth()-q,1),e=new Date(s0.getFullYear(),s0.getMonth()+1,0);let sum=0,c=0;for(let d=new Date(s0);d<=e&&d<=today;d.setDate(d.getDate()+1)){sum+=ticks(key(d));c++}out.push({l:L().mo[s0.getMonth()].slice(0,3),v:c?sum/c:0})}}
  return out}
 function chartSVG(data){
- const W=340,Ht=150,pl=30,pr=8,pt=10,pb=22,iw=W-pl-pr,ih=Ht-pt-pb,n=data.length,maxScale=Math.max(1,S.habits.length),pixel=Math.max(1,Math.min(8,(iw-(n-1))/n,ih/maxScale)),unit=pixel,bw=pixel,gap=1,total=n*bw+(n-1)*gap,offset=pl+(iw-total)/2,base=pt+ih;
+ const W=340,Ht=150,pl=30,pr=8,pt=10,pb=22,iw=W-pl-pr,ih=Ht-pt-pb,n=data.length,maxScale=Math.max(1,S.habits.length),gap=1,pixel=Math.max(1,Math.min(3.4,(ih-(maxScale-1)*gap)/maxScale)),unit=pixel+gap,bw=pixel,total=n*bw+(n-1)*gap,offset=pl+(iw-total)/2,base=pt+ih;
  const ticks=[0,Math.ceil(maxScale/2),maxScale].filter((v,i,a)=>a.indexOf(v)===i);
  const grid=ticks.map(v=>{const yy=base-v*unit;return `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" font-size="8" fill="currentColor">${v}</text>`}).join("");
  let bars="";
- data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),x=offset+i*(bw+gap);for(let q=0;q<count;q++){const y=base-(q+1)*pixel;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
+ data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),x=offset+i*(bw+gap);for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
  const ids=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i),lab=ids.map(i=>`<text x="${offset+i*(bw+gap)+bw/2}" y="${Ht-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" font-size="8" fill="currentColor">${data[i].l}</text>`).join("");
  return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${lab}</svg>`}
 function durAvg(p){let tot=0,c=0;for(const k of rng(p)){const sl=(S.tm[k]||{}).s,d=new Date(k+"T00:00:00");d.setDate(d.getDate()+1);const w=(S.tm[key(d)]||{}).w;if(!sl||!w)continue;const a=sl.split(":").map(Number),b=w.split(":").map(Number),m=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
