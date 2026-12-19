@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-modal-undefined-function-reference-fixed-65">
+<meta name="habitrack-build" content="wake-sleep-inertia-date-time-wheel-picker-66">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -257,12 +257,15 @@ th.dg{z-index:7}
 .tmb:disabled{opacity:.25;cursor:default}
 .tmb:empty::before{content:"+";opacity:.3;font-size:12px}
 .org .tmb{pointer-events:none}
-.tsdate{position:relative;display:block;width:max-content;max-width:100%;font:600 14px inherit;letter-spacing:.02em;margin:0 auto 12px;text-align:center;color:var(--ink);background:transparent;border:0;padding:4px 10px;cursor:pointer}.tsdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.tpk{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 12px}
-.tpk b{font-size:26px;font-weight:500}
-.ts-number{width:88px;height:56px;border:1px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);text-align:center;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;padding:0 6px;appearance:textfield;-moz-appearance:textfield}
-.ts-number::-webkit-inner-spin-button,.ts-number::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.ts-number:focus{outline:1px solid var(--ink);outline-offset:2px}
+.ts-group{margin:4px 0 16px}.ts-group-title{font-size:10px;font-weight:800;letter-spacing:.16em;text-align:center;margin:0 0 9px;color:var(--mute)}
+.ts-wheels{display:flex;align-items:center;justify-content:center;gap:8px;perspective:700px}.ts-wheel-wrap{min-width:0;flex:1;text-align:center}.ts-wheel-wrap>span{display:block;font-size:9px;letter-spacing:.12em;color:var(--mute);margin-bottom:5px}
+.ts-wheel{height:200px;max-width:100%;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;scrollbar-width:none;perspective:700px;mask-image:linear-gradient(to bottom,transparent 0%,#000 23%,#000 77%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 23%,#000 77%,transparent 100%)}
+.ts-wheel::-webkit-scrollbar{display:none}.ts-wheel-pad{height:80px;pointer-events:none;scroll-snap-align:none}
+.ts-wheel-item{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:normal;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--mute);transform-origin:center center;will-change:transform,opacity;backface-visibility:hidden}
+.ts-wheel-item[aria-selected=true]{color:var(--ink);font-size:23px;font-weight:800}.ts-wheel-selection{position:absolute;left:0;right:0;top:80px;height:40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);pointer-events:none;z-index:1}
+.ts-wheel-separator{font-size:24px;font-weight:500;padding-top:14px;flex:0 0 12px}
+.ts-date-wheels .ts-wheel-item{font-size:16px}.ts-date-wheels .ts-wheel-item[aria-selected=true]{font-size:19px}
+@media(max-width:360px){.ts-wheels{gap:4px}.ts-wheel-item{font-size:17px}.ts-wheel-item[aria-selected=true]{font-size:21px}.ts-date-wheels .ts-wheel-item{font-size:14px}}
 .ap{display:flex;justify-content:center;gap:10px;margin:0 0 16px}
 .ap button{height:34px;min-width:76px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:none;color:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ap button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -426,8 +429,8 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div id="tsh" hidden><div class="bk"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tsT">
 <h2 id="tsT"></h2>
-<button class="tsdate" id="tsDate" type="button"><span id="tsDateLabel"></span><input type="date" id="tsDatePicker" aria-label="Change date"></button>
-<div class="tpk"><input class="ts-number" id="tsHourInput" type="number" inputmode="numeric" min="1" max="12" step="1" aria-label="Hour" placeholder="HH"><b>:</b><input class="ts-number" id="tsMinuteInput" type="number" inputmode="numeric" min="0" max="59" step="1" aria-label="Minute" placeholder="MM"></div>
+<section class="ts-group" aria-label="Date"><div class="ts-group-title">DATE</div><div class="ts-wheels ts-date-wheels"><div class="ts-wheel-wrap"><span>DATE</span><div class="ts-wheel" id="tsDayWheel" data-wheel="day" aria-label="Date"></div></div><div class="ts-wheel-wrap"><span>MONTH</span><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><span>YEAR</span><div class="ts-wheel" id="tsYearWheel" data-wheel="year" aria-label="Year"></div></div></div></section>
+<section class="ts-group" aria-label="Time"><div class="ts-group-title">TIME</div><div class="ts-wheels ts-time-wheels"><div class="ts-wheel-wrap"><span>HOUR</span><div class="ts-wheel" id="tsHourWheel" data-wheel="hour" aria-label="Hour"></div></div><div class="ts-wheel-separator">:</div><div class="ts-wheel-wrap"><span>MINUTE</span><div class="ts-wheel" id="tsMinuteWheel" data-wheel="minute" aria-label="Minute"></div></div></div></section>
 <div class="ap"><button type="button" data-ap="am">AM</button><button type="button" data-ap="pm">PM</button></div>
 <p id="tsErr" role="alert"></p>
 <div class="acts"><button class="btn" id="tsv"></button><button class="btn ghost" id="tcl"></button><button class="btn ghost" id="tcn"></button></div>
@@ -812,22 +815,30 @@ function syncAp(){document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribu
 const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
-function tsDateRefresh(){$("#tsDateLabel").textContent=tsDateLabel(tsBaseDate);$("#tsDatePicker").value=tsDateKey(tsBaseDate)}
- $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsDateRefresh();$("#tsErr").textContent=""});
+const TS_ROW=40,TS_PAD=80,tsWheelTimers=new WeakMap();
+function tsDaysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+function tsWheelMarkup(values,selected){return '<div class="ts-wheel-pad"></div>'+values.map(v=>'<div class="ts-wheel-item" data-value="'+v.value+'" aria-selected="'+(v.value===selected?'true':'false')+'">'+v.label+'</div>').join("")+'<div class="ts-wheel-pad"></div><div class="ts-wheel-selection"></div>'}
+function tsSetWheel(id,values,selected){const el=$("#"+id);el.innerHTML=tsWheelMarkup(values,selected);el.scrollTop=Math.max(0,values.findIndex(v=>v.value===selected))*TS_ROW;tsWheelPaint(el)}
+function tsWheelValues(id){return Array.from($("#"+id).querySelectorAll(".ts-wheel-item"))}
+function tsWheelRead(id){const el=$("#"+id),items=tsWheelValues(id),idx=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/TS_ROW)));return Number(items[idx]?.dataset.value)}
+function tsWheelPaint(el){const items=tsWheelValues(el.id),pos=el.scrollTop/TS_ROW;items.forEach((item,i)=>{const d=i-pos,angle=Math.max(-68,Math.min(68,d*19));item.style.transform='rotateX('+(-angle)+'deg) translateZ(0)';item.style.opacity=String(Math.max(.18,1-Math.abs(d)*.22));item.setAttribute("aria-selected",String(Math.abs(d)<.5))})}
+function tsUpdateDateFromWheel(kind){const day=tsWheelRead("tsDayWheel"),month=tsWheelRead("tsMonthWheel"),year=tsWheelRead("tsYearWheel");let d=Math.min(day,tsDaysInMonth(year,month));tsBaseDate=new Date(year,month,d);if(d!==day)tsSetWheel("tsDayWheel",Array.from({length:tsDaysInMonth(year,month)},(_,i)=>({value:i+1,label:String(i+1)})),d);$("#tsErr").textContent=""}
+function tsInitWheels(){const y=tsBaseDate.getFullYear(),m=tsBaseDate.getMonth(),d=tsBaseDate.getDate(),minYear=Math.min(1900,y-100),maxYear=Math.max(2100,y+20),months=Array.from({length:12},(_,i)=>({value:i,label:new Date(2020,i,1).toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{month:"short"})}));tsSetWheel("tsDayWheel",Array.from({length:tsDaysInMonth(y,m)},(_,i)=>({value:i+1,label:String(i+1)})),d);tsSetWheel("tsMonthWheel",months,m);tsSetWheel("tsYearWheel",Array.from({length:maxYear-minYear+1},(_,i)=>({value:minYear+i,label:String(minYear+i)})),y);tsSetWheel("tsHourWheel",Array.from({length:12},(_,i)=>({value:i+1,label:p2(i+1)})),tsHour);tsSetWheel("tsMinuteWheel",Array.from({length:60},(_,i)=>({value:i,label:p2(i)})),tsMinute)}
+function tsOnWheelScroll(el){tsWheelPaint(el);const old=tsWheelTimers.get(el);if(old)clearTimeout(old);tsWheelTimers.set(el,setTimeout(()=>{const kind=el.dataset.wheel;if(kind==="day"||kind==="month"||kind==="year"){if(kind!=="day")tsUpdateDateFromWheel(kind);else tsBaseDate=new Date(tsWheelRead("tsYearWheel"),tsWheelRead("tsMonthWheel"),tsWheelRead("tsDayWheel"));}else if(kind==="hour")tsHour=tsWheelRead("tsHourWheel");else if(kind==="minute")tsMinute=tsWheelRead("tsMinuteWheel");},130))}
+document.querySelectorAll(".ts-wheel").forEach(el=>el.addEventListener("scroll",()=>tsOnWheelScroll(el),{passive:true}));
+function tsWheelStopOnHold(el){el.addEventListener("touchstart",()=>{const t=tsWheelTimers.get(el);if(t)clearTimeout(t)},{passive:true})}
+document.querySelectorAll(".ts-wheel").forEach(tsWheelStopOnHold);
 function openTime(w,k){
  const l=L(),entry=S.tm[k]||{},t=entry[w];tsW=w;tsK=k;tsOriginalK=k;
  const p=(entry[w+"Date"]||k).split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
  let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
- $("#tsHourInput").value=String(tsHour);$("#tsMinuteInput").value=p2(tsMinute);
- tsDateRefresh();$("#tsErr").textContent="";
+ $("#tsErr").textContent="";tsInitWheels();
  $("#tsT").textContent=w==="w"?l.tmw:l.tms;
  $("#tsv").textContent=l.save;$("#tcl").textContent=l.tcl;$("#tcn").textContent=l.cx;$("#tcl").hidden=!t;
  syncAp();$("#tsh").hidden=false}
 function saveTime(){
- const rawHour=$("#tsHourInput").value.trim(),rawMinute=$("#tsMinuteInput").value.trim(),hour=Number(rawHour),minute=Number(rawMinute);
- if(rawHour===""||rawMinute===""||!Number.isInteger(hour)||hour<1||hour>12||!Number.isInteger(minute)||minute<0||minute>59){$("#tsErr").textContent=S.lang==="ms"?"Masukkan jam 1–12 dan minit 0–59.":"Enter an hour from 1–12 and minutes from 0–59.";return}
- tsHour=hour;tsMinute=minute;
+ tsHour=tsWheelRead("tsHourWheel");tsMinute=tsWheelRead("tsMinuteWheel");
  const h=tsHour%12+(tsAp==="pm"?12:0),m=tsMinute,value=p2(h)+":"+p2(m);
 
  const entry=S.tm[tsOriginalK]||(S.tm[tsOriginalK]={});
