@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-compact-font-settings-69">
+<meta name="habitrack-build" content="time-picker-settings-sheet-composition-70">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -434,6 +434,56 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
  #tsh .ts-date-wheels .ts-wheel-item{font-size:13px}
  #tsh .acts .btn{font-size:9px}
 }
+
+/* Time & Date Picker: mirror the Settings half-screen bottom sheet. */
+#tsh .sheet{
+ top:50vh;top:50dvh;bottom:0;left:0;right:0;transform:none;
+ width:100%;max-width:480px;height:auto;max-height:none;margin:0 auto;
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));
+ border-top:1.5px solid var(--ink);border-left:0;border-right:0;border-bottom:0;
+ border-radius:24px 24px 0 0;animation:up .25s;
+}
+#tsh .ts-handle{width:34px;height:4px;border-radius:99px;background:var(--mute);opacity:.45;margin:0 auto 11px}
+#tsh .ts-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#tsh .ts-heading h2{font-size:16px;line-height:1.2;font-weight:800;margin:0}
+#tsh .ts-heading-caption{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--mute)}
+#tsh .ts-group{margin:0 0 11px;padding:10px 11px 9px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 96%,var(--ink))}
+#tsh .ts-group-title{display:flex;align-items:center;justify-content:flex-start;gap:7px;text-align:left;font-size:10px;letter-spacing:.14em;font-weight:800;margin:0 0 6px;color:var(--ink)}
+#tsh .ts-group-index{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:9px;letter-spacing:0}
+#tsh .ts-wheels{gap:8px}
+#tsh .ts-wheel{height:136px}
+#tsh .ts-wheel-pad{height:48px}
+#tsh .ts-wheel-selection{top:48px;height:40px;border-radius:8px;border-color:color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+#tsh .ts-wheel-wrap>span{font-size:8px;letter-spacing:.13em;font-weight:700;margin-bottom:3px}
+#tsh .ts-wheel-item{font-size:15px}
+#tsh .ts-wheel-item[aria-selected=true]{font-size:19px}
+#tsh .ts-date-wheels .ts-wheel-item{font-size:13px}
+#tsh .ts-date-wheels .ts-wheel-item[aria-selected=true]{font-size:16px}
+#tsh .ts-wheel-separator{font-size:22px;padding-top:8px;flex-basis:12px}
+#tsh .ts-time-controls{display:flex;align-items:center;gap:12px}
+#tsh .ts-time-wheels{flex:1;min-width:0;max-width:260px}
+#tsh .ts-time-wheels .ts-wheel-wrap{max-width:92px}
+#tsh .ap{display:flex;flex-direction:column;gap:6px;margin:0;flex:0 0 62px}
+#tsh .ap button{height:34px;min-width:0;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font-size:11px;font-weight:800}
+#tsh .ap button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#tsh #tsErr{margin:0 0 6px;font-size:11px}
+#tsh .ts-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:2px}
+#tsh .ts-actions>#tsv{height:42px;width:100%;border-radius:11px;font-size:13px;font-weight:800}
+#tsh .ts-secondary-actions{display:flex;gap:6px}
+#tsh .ts-secondary-actions .btn{height:42px;min-width:64px;padding:0 10px;border-radius:11px;font-size:11px}
+#tsh .ts-secondary-actions #tcl[hidden]{display:none}
+@media(max-width:360px){
+ #tsh .sheet{padding-left:12px;padding-right:12px}
+ #tsh .ts-group{padding:8px 8px 7px;margin-bottom:8px}
+ #tsh .ts-wheels{gap:4px}
+ #tsh .ts-time-controls{gap:8px}
+ #tsh .ts-time-wheels .ts-wheel-wrap{max-width:82px}
+ #tsh .ap{flex-basis:54px}
+ #tsh .ts-actions{gap:6px}
+ #tsh .ts-secondary-actions{gap:4px}
+ #tsh .ts-secondary-actions .btn{min-width:56px;padding:0 7px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -460,13 +510,20 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <h2 id="sttT"></h2><div id="stb"></div><button class="btn" id="stx"></button>
 </div></div>
 <div id="tsh" hidden><div class="bk"></div>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tsT">
-<h2 id="tsT"></h2>
-<section class="ts-group" aria-label="Date"><div class="ts-group-title">DATE</div><div class="ts-wheels ts-date-wheels"><div class="ts-wheel-wrap"><span>DATE</span><div class="ts-wheel" id="tsDayWheel" data-wheel="day" aria-label="Date"></div></div><div class="ts-wheel-wrap"><span>MONTH</span><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><span>YEAR</span><div class="ts-wheel" id="tsYearWheel" data-wheel="year" aria-label="Year"></div></div></div></section>
-<section class="ts-group" aria-label="Time"><div class="ts-group-title">TIME</div><div class="ts-wheels ts-time-wheels"><div class="ts-wheel-wrap"><span>HOUR</span><div class="ts-wheel" id="tsHourWheel" data-wheel="hour" aria-label="Hour"></div></div><div class="ts-wheel-separator">:</div><div class="ts-wheel-wrap"><span>MINUTE</span><div class="ts-wheel" id="tsMinuteWheel" data-wheel="minute" aria-label="Minute"></div></div></div></section>
-<div class="ap"><button type="button" data-ap="am">AM</button><button type="button" data-ap="pm">PM</button></div>
+<div class="sheet ts-sheet" role="dialog" aria-modal="true" aria-labelledby="tsT">
+<div class="ts-handle" aria-hidden="true"></div>
+<div class="ts-heading"><h2 id="tsT"></h2><span class="ts-heading-caption">DATE &amp; TIME</span></div>
+<section class="ts-group ts-date-group" aria-label="Date">
+<div class="ts-group-title"><span class="ts-group-index">01</span><span>DATE</span></div>
+<div class="ts-wheels ts-date-wheels"><div class="ts-wheel-wrap"><span>DAY</span><div class="ts-wheel" id="tsDayWheel" data-wheel="day" aria-label="Date"></div></div><div class="ts-wheel-wrap"><span>MONTH</span><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><span>YEAR</span><div class="ts-wheel" id="tsYearWheel" data-wheel="year" aria-label="Year"></div></div></div>
+</section>
+<section class="ts-group ts-time-group" aria-label="Time">
+<div class="ts-group-title"><span class="ts-group-index">02</span><span>TIME</span></div>
+<div class="ts-time-controls"><div class="ts-wheels ts-time-wheels"><div class="ts-wheel-wrap"><span>HOUR</span><div class="ts-wheel" id="tsHourWheel" data-wheel="hour" aria-label="Hour"></div></div><div class="ts-wheel-separator">:</div><div class="ts-wheel-wrap"><span>MINUTE</span><div class="ts-wheel" id="tsMinuteWheel" data-wheel="minute" aria-label="Minute"></div></div></div>
+<div class="ap"><button type="button" data-ap="am">AM</button><button type="button" data-ap="pm">PM</button></div></div>
+</section>
 <p id="tsErr" role="alert"></p>
-<div class="acts"><button class="btn" id="tsv"></button><button class="btn ghost" id="tcl"></button><button class="btn ghost" id="tcn"></button></div>
+<div class="ts-actions"><button class="btn" id="tsv"></button><div class="ts-secondary-actions"><button class="btn ghost" id="tcl"></button><button class="btn ghost" id="tcn"></button></div></div>
 </div></div>
 <div class="obar" id="obar" hidden><button id="ocn"></button><span class="om"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span id="omt"></span></span><button id="osv"></button></div>
 <div id="ss" hidden><div class="bk"></div>
@@ -784,13 +841,13 @@ const nav=(go,label,val)=>`<button class="nr" data-go="${go}"><span>${label}</sp
  }
 const SETTING_ELEMENTS={
  "home:header":["app","yr","mo","ar","hd","hcb","hcf"],
- "home:table":["bg","di","nm","dt","wd","ln","td","cn","catlist","tw","ts","wb","wk","rl","jblank","jwritten"],
+ "home:table":["bg","di","nm","dt","wd","ln","td","cn","catlist","tw","ts","wb","wk","rl","jblank","jwritten","timePicker"],
  "home:bar":["bar","st","ad"],"dash:cards":["dcb","dcl","dcv","dcs","dhd"],
  "dash:graph":["dch"],"dash:list":["dhr"],
  "journal":["jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint"],
  "calendar":["kwd","kdn","kct","kfl","kbs","ktd"]
 };
-const FONT_KEYS=new Set(["catlist","app","yr","mo","nm","dt","wd","cn","tw","ts","wk","rl","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","jhead","jdate","jtime","jtext","jcl","jcv","jhint","hcf","di"]);
+const FONT_KEYS=new Set(["timePicker","catlist","app","yr","mo","nm","dt","wd","cn","tw","ts","wk","rl","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","jhead","jdate","jtime","jtext","jcl","jcv","jhint","hcf","di"]);
 const OPACITY_KEYS=new Set(["catlist","app","yr","mo","ar","nm","dt","wd","tk","td","st","bar","hd","ln","cn","tw","ts","wb","wk","rl","dcb","dcl","dcv","dcs","dhd","dhr","kwd","kdn","kct","kfl","kbs","ktd","jhead","jdate","jtime","jtext","jline","jcardbg","jcardborder","jcl","jcv","jhint","jblank","jwritten","hcb","hcf","dch","di"]);
 const FONT_OPTIONS=["Plus Jakarta Sans","Inter","Space Grotesk","IBM Plex Mono","Square","TT Octosquares Trial Bold","Symtext"];
 function renderSet(){
@@ -799,7 +856,7 @@ function renderSet(){
  const backupActions=document.querySelector(".backup-actions");if(backupActions)backupActions.hidden=pg!=="system:backup";
  const nav=(go,label,val="")=>`<button class="nr" data-go="${go}"><span>${label}</span>${val!==""?`<em>${val}</em>`:""}</button>`;
  const list=items=>`<div class="nl">${items.join("")}</div>`;
- const labelFor=k=>{if(k==="catlist")return "Category List";const i=EL.findIndex(e=>e[0]===k);return i>=0?l.el[i]:k};
+ const labelFor=k=>{if(k==="timePicker")return "Time & Date Picker";if(k==="catlist")return "Category List";const i=EL.findIndex(e=>e[0]===k);return i>=0?l.el[i]:k};
  const elementNav=k=>nav("el:"+k,labelFor(k));
  const key=pg.split(":")[1],setting=pg.split(":")[2],isSetting=pg.startsWith("el:")&&["font","size","opacity","color"].includes(setting),isElement=pg.startsWith("el:")&&!isSetting;
  const titles={"":"Settings","ui":"UI","pages":"Pages","timepicker":"Time & Date Picker","home":"Homepage","home:header":"Header","home:table":"Table","home:bar":"Bottom Bar","dash":"Dashboard","dash:cards":"Cards","dash:graph":"Graph","dash:list":"List","journal":"Journal","calendar":"Calendar","popup":"Popup Bubble","themes":"Save Themes","system":"System","system:lang":l.lg,"system:backup":"Backup Files","hl":l.hl};
@@ -808,9 +865,9 @@ function renderSet(){
 
  let h="";
  if(pg==="")h=list([nav("ui","UI"),nav("system","System")]);
- else if(pg==="ui")h=list([nav("pages","Pages"),nav("timepicker","Time & Date Picker"),nav("popup","Popup Bubble"),nav("themes","Save Themes")]);
+ else if(pg==="ui")h=list([nav("pages","Pages"),nav("popup","Popup Bubble"),nav("themes","Save Themes")]);
  else if(pg==="pages")h=list([nav("home","Homepage"),nav("dash","Dashboard"),nav("journal","Journal"),nav("calendar","Calendar")]);
- else if(pg==="timepicker")h=`<p class="lb">Font</p><div class="fs">${FONT_OPTIONS.map(font=>`<button data-tpf="${font}" aria-pressed="${(u.fonts.timePicker||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
+
  else if(pg==="home")h=list([nav("home:header","Header"),nav("home:table","Table"),nav("home:bar","Bottom Bar")]);
  else if(pg==="home:header")h=list([nav("hl",l.hl),...SETTING_ELEMENTS[pg].map(elementNav)]);
  else if(pg==="home:table")h=list([nav("cats",l.ca),nav("tick",l.tc),nav("weekend","Weekend Background"),...SETTING_ELEMENTS[pg].map(elementNav)]);
@@ -829,8 +886,8 @@ function renderSet(){
  else if(pg==="tick")h=`<p class="lb">${l.sh}</p><div class="fs">${["circle","square","x","check","box"].map((k,i)=>`<button data-ts="${k}" aria-pressed="${(u.tick||"circle")===k}"><span class="shp shp-${k}"></span>${l["s"+(i+1)]}</button>`).join("")}</div><p class="lb">${l.animation}</p><div class="fs"><button data-tick-animation="bubble" aria-pressed="${(u.tickAnimation||"bubble")==="bubble"}">Bubble</button><button data-tick-animation="light" aria-pressed="${u.tickAnimation==="light"}">Light</button></div>${rowHTML("tk")}`;
  else if(pg==="cats")h=S.cats.length?list(S.cats.map(c=>`<button class="nr" data-go="cat:${c.id}"><i class="dotc" style="background:${c.col}"></i><span>${esc(c.n)}</span></button>`)):`<p class="sub">${l.c0}</p>`;
  else if(pg.startsWith("cat:")){const c=S.cats.find(x=>x.id===pg.slice(4));h=c?`<div class="rw" id="r-cat_${c.id}"><div class="rh"><input class="cn" data-cn="${c.id}" value="${esc(c.n)}" maxlength="30" aria-label="${l.ca}"><button class="swb" data-sw="cat_${c.id}" style="background:${c.col}" aria-label="${esc(c.n)}"></button><button class="mb" data-cd="${c.id}" aria-label="${l.dc}">×</button></div><div class="sz"><button class="mb" data-cp="cat_${c.id}">${l.cp}</button><button class="mb" data-ps="cat_${c.id}" ${clipC?"":"disabled"}>${l.ps}<i style="background:${clipC||"transparent"}"></i></button></div></div><p class="lb">${l.sc}</p>`+(c.subs||[]).map(x=>`<div class="rw"><div class="rh"><i class="dotc" style="background:${mixc(c.col,x.s)}"></i><span>${l.sa}</span><button class="mb" data-ssx="${c.id}:${x.id}" aria-label="${l.dc}">×</button></div><div class="sz"><input type="range" min="0" max="100" step="1" value="${x.s}" data-ssl="${c.id}:${x.id}" aria-label="${l.sa}"><output>${x.s}%</output></div></div>`).join("")+`<button class="btn ghost" data-ssa="${c.id}" style="margin:14px 0 4px;width:100%">+ ${l.sn}</button>`:"";}
- else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font"));if(d)available.push(nav("el:"+key+":size","Size"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity"));available.push(nav("el:"+key+":color","Color"));h=list(available);}
- else if(isSetting&&EL.some(e=>e[0]===key)){
+ else if(isElement){const e=EL.find(x=>x[0]===key),d=e&&e[2],available=[];if(FONT_KEYS.has(key))available.push(nav("el:"+key+":font","Font"));if(d)available.push(nav("el:"+key+":size","Size"));if(OPACITY_KEYS.has(key))available.push(nav("el:"+key+":opacity","Opacity"));if(key!=="timePicker")available.push(nav("el:"+key+":color","Color"));h=list(available);}
+ else if(isSetting&&(EL.some(e=>e[0]===key)||key==="timePicker")){
   const e=EL.find(x=>x[0]===key),d=e[2],a=e[3],b=e[4];
   if(setting==="font")h=`<div class="fs">${FONT_OPTIONS.map(font=>`<button data-efc="${key}:${font}" aria-pressed="${(u.fonts[key]||"Plus Jakarta Sans")===font}">${font}</button>`).join("")}</div>`;
   if(setting==="size"&&key==="ln")h=`<div class="rw"><div class="rh"><span>Thickness</span><output>${u.ln||1}px</output></div><div class="sz"><input type="range" min="0.5" max="4" step="0.5" value="${u.ln||1}" data-z="ln" aria-label="Thickness"><output>${u.ln||1}px</output></div><div class="sz"><button class="mb" data-szc="ln">${l.cps}</button><button class="mb" data-szp="ln" ${clipS!=null?"":"disabled"}><span class="szv">${clipS!=null?clipS+"px":""}</span>${l.pss}</button></div></div>`;
