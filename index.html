@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-chart-7day-centered-labels-21">
+<meta name="habitrack-build" content="dashboard-chart-left-vertical-axis-22">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -824,7 +824,7 @@ function chartSVG(data){
  let bars="";
  data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),x=offset+i*(bw+gap);for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
  const ids=n===30?[1,8,15,22,29]:[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i),lab=ids.map(i=>`<text x="${offset+i*(bw+gap)+bw/2}" y="${Ht-6}" text-anchor="middle" font-size="7" fill="currentColor">${data[i].l}</text>`).join("");
- return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${lab}</svg>`}
+ return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-opacity=".12"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${lab}</svg>`}
 function durAvg(p){let tot=0,c=0;for(const k of rng(p)){const sl=(S.tm[k]||{}).s,d=new Date(k+"T00:00:00");d.setDate(d.getDate()+1);const w=(S.tm[key(d)]||{}).w;if(!sl||!w)continue;const a=sl.split(":").map(Number),b=w.split(":").map(Number),m=(b[0]*60+b[1]-a[0]*60-a[1]+1440)%1440;if(m>0&&m<960){tot+=m;c++}}if(!c)return "\u2013";const m=Math.round(tot/c);return Math.floor(m/60)+"h "+p2(m%60)+"m"}
 function perfectDays(){const ids=S.habits.map(h=>h.id);if(!ids.length)return 0;let c=0;for(const k of rng(3))if(dayPct(k,ids)===1)c++;return c}
 function totalTicks(){const ids=new Set(S.habits.map(h=>h.id));let n=0;for(const k in S.logs)for(const id of S.logs[k])if(ids.has(id))n++;return n}
