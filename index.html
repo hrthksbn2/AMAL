@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-wheel-touch-settle-76">
+<meta name="habitrack-build" content="time-picker-ios-momentum-safe-77">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -929,7 +929,7 @@ function tsWheelCommit(el){
 }
 function tsOnWheelScroll(el){
  tsWheelPaint(el);const old=tsWheelTimers.get(el);if(old)clearTimeout(old);
- tsWheelTimers.set(el,setTimeout(()=>{if(!tsWheelTouching.has(el))tsWheelCommit(el)},180))
+ tsWheelTimers.set(el,setTimeout(()=>{if(!tsWheelTouching.has(el))tsWheelCommit(el)},700))
 }
 document.querySelectorAll(".ts-wheel").forEach(el=>{
  el.addEventListener("scroll",()=>tsOnWheelScroll(el),{passive:true});
@@ -939,8 +939,8 @@ document.querySelectorAll(".ts-wheel").forEach(el=>{
 document.querySelectorAll(".ts-wheel").forEach(el=>el.addEventListener("click",e=>{const item=e.target.closest(".ts-wheel-item");if(!item)return;const idx=tsWheelValues(el.id).indexOf(item);if(idx<0)return;el.scrollTop=idx*TS_ROW;tsWheelPaint(el);const kind=el.dataset.wheel;if(kind==="day")tsBaseDate=new Date(tsWheelRead("tsYearWheel"),tsWheelRead("tsMonthWheel"),tsWheelRead("tsDayWheel"));else if(kind==="month"||kind==="year")tsUpdateDateFromWheel(kind);else if(kind==="hour")tsHour=tsWheelRead("tsHourWheel");else if(kind==="minute")tsMinute=tsWheelRead("tsMinuteWheel");}));
 function tsWheelStopOnHold(el){
  el.addEventListener("touchstart",()=>{tsWheelTouching.add(el);const t=tsWheelTimers.get(el);if(t)clearTimeout(t)},{passive:true});
- el.addEventListener("touchend",()=>{tsWheelTouching.delete(el);const t=tsWheelTimers.get(el);if(t)clearTimeout(t);tsWheelTimers.set(el,setTimeout(()=>tsWheelCommit(el),220))},{passive:true});
- el.addEventListener("touchcancel",()=>{tsWheelTouching.delete(el);const t=tsWheelTimers.get(el);if(t)clearTimeout(t);tsWheelTimers.set(el,setTimeout(()=>tsWheelCommit(el),220))},{passive:true})
+ el.addEventListener("touchend",()=>{tsWheelTouching.delete(el)},{passive:true});
+ el.addEventListener("touchcancel",()=>{tsWheelTouching.delete(el)},{passive:true})
 }
 document.querySelectorAll(".ts-wheel").forEach(tsWheelStopOnHold);
 function openTime(w,k){
