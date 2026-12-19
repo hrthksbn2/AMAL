@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-chart-label-order-mirrored-month-marker-1px-month-gap-37">
+<meta name="habitrack-build" content="dashboard-pixel-4-5-gap-2-month-boundary-8-5-date-alignment-38">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -830,19 +830,19 @@ function trendData(r,hid){
 function monthBands(data,xAt,yLine,yText){let indicators="",names="",i=0;while(i<data.length){let j=i;while(j+1<data.length&&data[j+1].monthKey===data[i].monthKey)j++;const x1=xAt(i),x2=xAt(j),mid=(x1+x2)/2,span=x2-x1,label=span<42?data[i].monthLabel.slice(0,3):data[i].monthLabel;indicators+='<path d="M'+x1.toFixed(1)+' '+yLine+'v3 M'+x1.toFixed(1)+' '+(yLine+3)+'H'+x2.toFixed(1)+' M'+x2.toFixed(1)+' '+(yLine+3)+'v-3" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width=".8"/>';names+='<text x="'+mid.toFixed(1)+'" y="'+yText+'" text-anchor="middle" font-size="6" fill="currentColor">'+label+'</text>';i=j+1}return {indicators,names}}
 function chartSVG(data){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
- const W=340,pl=30,pr=8,pt=6,pb=42,iw=W-pl-pr,n=data.length,maxScale=Math.max(1,S.habits.length),gap=1,pixel=3.4,unit=pixel+gap,ih=maxScale*pixel+(maxScale-1)*gap,Ht=pt+ih+pb,bw=pixel,total=n*bw+(n-1)*gap,offset=pl+8,base=pt+ih;
+ const W=340,pl=30,pr=8,pt=6,pb=42,iw=W-pl-pr,n=data.length,maxScale=Math.max(1,S.habits.length),gap=2,pixel=4.5,monthBoundaryGap=8.5,unit=pixel+gap,ih=maxScale*pixel+(maxScale-1)*gap,Ht=pt+ih+pb,bw=pixel,total=n*bw+(n-1)*gap,offset=pl+8,base=pt+ih;
  const ticks=[0,Math.ceil(maxScale/2),maxScale].filter((v,i,a)=>a.indexOf(v)===i);
  const grid=ticks.map(v=>{const yy=base-v*unit;return `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" font-size="8" fill="currentColor">${v}</text>`}).join("");
  let bars="";
- data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),monthGaps=data.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey&&z.monthKey!==data[k].monthKey?1:0),0),x=offset+i*(bw+gap)+monthGaps;for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
- const xAt=i=>offset+i*(bw+gap)+data.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey&&z.monthKey!==data[k].monthKey?1:0),0)+bw/2;const lab=data.map((d,i)=>`<text transform="translate(${xAt(i).toFixed(1)},${base+20}) rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">${d.day||d.l}</text>`).join("");const bands=data[0]&&data[0].monthKey?monthBands(data,xAt,base+7,base+34):{indicators:"",names:""};
+ data.forEach((d,i)=>{const count=Math.min(maxScale,Math.max(0,Math.round(d.v))),monthGaps=data.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey&&z.monthKey!==data[k].monthKey?monthBoundaryGap-gap:0),0),x=offset+i*(bw+gap)+monthGaps;for(let q=0;q<count;q++){const y=base-(q+1)*pixel-q*gap;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pixel.toFixed(1)}" height="${pixel.toFixed(1)}" fill="var(--c-dch)" shape-rendering="crispEdges"/>`}});
+ const xAt=i=>offset+i*(bw+gap)+data.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey&&z.monthKey!==data[k].monthKey?monthBoundaryGap-gap:0),0)+bw/2;const lab=data.map((d,i)=>`<text transform="translate(${xAt(i).toFixed(1)},${base+20}) rotate(-90)" text-anchor="middle" font-size="5" fill="currentColor">${d.day||d.l}</text>`).join("");const bands=data[0]&&data[0].monthKey?monthBands(data,xAt,base+7,base+34):{indicators:"",names:""};
  return `<svg viewBox="0 0 ${W} ${Ht}" class="chart" style="font-family:&quot;${axisFont}&quot;,system-ui,sans-serif" role="img" aria-label="Pixel meter bars showing daily tick counts out of ${maxScale} habits">${grid}<line x1="${pl}" x2="${pl}" y1="${pt}" y2="${base}" stroke="currentColor" stroke-width="1" stroke-opacity=".25" shape-rendering="crispEdges"/> <line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>${bars}${bands.indicators}${lab}${bands.names}</svg>`}
 function sleepChartSVG(){
  const axisFont=FONT_OPTIONS.includes(S.ui&&S.ui.fonts&&S.ui.fonts.dhd)?S.ui.fonts.dhd:"Plus Jakarta Sans";
- const W=340,pl=38,pr=8,pt=12,pb=42,iw=W-pl-pr,ph=136,base=pt+ph/2,pixel=3.4,gap=1,unit=pixel+gap,days=[],total=30*pixel+29*gap,offset=pl+8;
+ const W=340,pl=38,pr=8,pt=12,pb=42,iw=W-pl-pr,ph=136,base=pt+ph/2,pixel=4.5,gap=2,monthBoundaryGap=8.5,unit=pixel+gap,days=[],total=30*pixel+29*gap,offset=pl+8;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());start.setDate(start.getDate()-29);
  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),tm=S.tm[k]||{};days.push({k,day:String(d.getDate()),month:d.getMonth(),year:d.getFullYear(),monthLabel:L().mo[d.getMonth()],monthKey:d.getFullYear()+"-"+d.getMonth(),w:tm.w||null,s:tm.s||null})}
- const x=i=>offset+i*unit+days.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey!==days[k].monthKey?1:0),0)+pixel/2;
+ const x=i=>offset+i*unit+days.slice(1,i+1).reduce((n,z,k)=>n+(z.monthKey!==days[k].monthKey?monthBoundaryGap-gap:0),0)+pixel/2;
  const mins=t=>{const q=t.split(":").map(Number);return q[0]*60+q[1]};
  const ticks=[{v:60,l:"1 AM"},{v:420,l:"7 AM"},{v:780,l:"1 PM"},{v:1140,l:"7 PM"},{v:1500,l:"1 AM"}];
  const grid=ticks.map(t=>{const yy=base-((t.v-780)/60)*unit;return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" stroke-opacity="'+(t.v===780?".32":".10")+'"/><text x="'+(pl-7)+'" y="'+(yy+3)+'" text-anchor="end" font-size="8" fill="currentColor">'+t.l+'</text>'}).join("");
