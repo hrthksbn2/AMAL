@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="dashboard-pixel-meter-bars-habit-inline-percent-11">
+<meta name="habitrack-build" content="dashboard-pixel-meter-bars-habit-inline-percent-12">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -818,7 +818,7 @@ function trendData(r,hid){
  else{for(let q=11;q>=0;q--){const s0=new Date(today.getFullYear(),today.getMonth()-q,1),e=new Date(s0.getFullYear(),s0.getMonth()+1,0);let sum=0,c=0;for(let d=new Date(s0);d<=e&&d<=today;d.setDate(d.getDate()+1)){sum+=ticks(key(d));c++}out.push({l:L().mo[s0.getMonth()].slice(0,3),v:c?sum/c:0})}}
  return out}
 function chartSVG(data){
- const W=340,Ht=150,pl=30,pr=8,pt=10,pb=22,iw=W-pl-pr,ih=Ht-pt-pb,n=data.length,max=Math.max(1,...data.map(d=>d.v)),unit=4.2,gap=n>20?3:n>12?7:10,bw=Math.max(2,Math.min(7,(iw-(n-1)*gap)/n)),total=n*bw+(n-1)*gap,offset=pl+(iw-total)/2,base=pt+ih;
+ const W=340,Ht=150,pl=30,pr=8,pt=10,pb=22,iw=W-pl-pr,ih=Ht-pt-pb,n=data.length,max=Math.max(1,...data.map(d=>d.v)),unit=Math.min(4.2,ih/(max+1)),gap=n>20?3:n>12?7:10,bw=Math.max(2,Math.min(7,(iw-(n-1)*gap)/n)),total=n*bw+(n-1)*gap,offset=pl+(iw-total)/2,base=pt+ih;
  const ticks=[0,Math.ceil(max/2),max].filter((v,i,a)=>a.indexOf(v)===i);
  const grid=ticks.map(v=>{const yy=base-v*unit;return `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" font-size="8" fill="currentColor">${v}</text>`}).join("");
  let bars="";
