@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="tick-animation-in-tick-settings-opacity60-2">
+<meta name="habitrack-build" content="dashboard-period-cycle-3">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -849,7 +849,7 @@ function renderDash(){
  const sel=S.habits.find(h=>h.id===dashHabit);if(dashHabit&&!sel)dashHabit=null;
  $("#dash").innerHTML=`<div class="dwrap"><div class="fcg">${cards}</div>
  <p class="dh">${l.dtr} \u00b7 ${sel?esc(sel.n):l.dall}</p>
- <div class="fs drp">${["30d","12w","12m"].map((r,i)=>`<button data-dr="${r}" aria-pressed="${dashRange===r}">${l["dr"+(i+1)]}</button>`).join("")}</div>
+ <div class="fs drp"><button data-dr="cycle" aria-label="${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]}">${l['dr'+(['30d','12w','12m'].indexOf(dashRange)+1)]} ↻</button></div>
  ${chartSVG(trendData(dashRange,sel?sel.id:null))}
  <p class="dh">${l.dbh}</p>
  ${S.habits.map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span>${esc(h.n)}</span><i><u style="width:${v}%"></u></i><b>${v}%</b></button>`}).join("")}</div>`}
@@ -1074,7 +1074,7 @@ if(d.cp){const e=EL.find(x=>x[0]===d.cp);clipC=catOf(d.cp)?catOf(d.cp).col:S.ui.
  if(t.id==="rs"){S.ui={col:{},sz:{}};applyUI();save();renderSet();return}
  if(t.id==="pv"||t.id==="nx"){cur=new Date(cur.getFullYear(),cur.getMonth()+(t.id==="pv"?-1:1),1);scr=true;render();return}
   if(t.id==="ad"){if(!$("#journalPage").hidden){requestJournalClose();return}if(pgN==="table")return openSheet(null);setPage("table");return}
- if(d.dr){dashRange=d.dr;renderDash();return}
+ if(d.dr){dashRange=["30d","12w","12m"][((["30d","12w","12m"].indexOf(dashRange))+1)%3];renderDash();return}
  if(d.dh){dashHabit=dashHabit===d.dh?null:d.dh;renderDash();return}
  
  if(t.id==="sv")return saveSheet();
