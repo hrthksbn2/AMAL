@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="time-picker-centered-title-single-arrow-83">
+<meta name="habitrack-build" content="time-picker-fixed-selection-arrows-84">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -454,9 +454,11 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 #tsh .ts-wheel{height:136px}
 #tsh .ts-wheel-pad{height:48px}
 #tsh .ts-wheel-selection{top:48px;height:40px;border-radius:8px;border-color:color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent)}
-#tsh .ts-wheel-selection::before{content:"›";position:absolute;left:5px;top:50%;transform:translateY(-54%);font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
+#tsh .ts-wheel-wrap{position:relative}
+ #tsh .ts-wheel-wrap::after{content:"›";position:absolute;left:5px;top:60px;z-index:3;pointer-events:none;font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
  #tsh .ap{position:relative}
- #tsh .ap::before{content:"›";position:absolute;left:-12px;top:50%;transform:translateY(-50%);font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
+ #tsh .ap::before{content:"›";position:absolute;left:-12px;top:17px;transform:translateY(-50%);font-size:17px;line-height:1;font-weight:800;color:var(--ink);opacity:.8}
+ #tsh .ap:has([data-ap="pm"][aria-pressed="true"])::before{top:57px}
 #tsh .ts-wheel-wrap>span{font-size:8px;letter-spacing:.13em;font-weight:700;margin-bottom:3px}
 #tsh .ts-wheel-item{font-size:15px}
 #tsh .ts-wheel-item[aria-selected=true]{font-size:19px}
