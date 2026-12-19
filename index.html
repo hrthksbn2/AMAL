@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="picker-three-column-paired-95">
+<meta name="habitrack-build" content="picker-colon-between-hour-minute-96">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -462,7 +462,7 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
  #tsh .ts-wheel-wrap::after{content:none!important;display:none!important}
  #tsh .ts-wheel-item{height:18px;font-size:14px;padding-left:0;box-sizing:border-box}
  #tsh .ts-wheel-item[aria-selected=true]{font-size:17px}
- #tsh .ts-wheel-separator{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:17px;line-height:1;flex:none;padding:0;z-index:2;pointer-events:none}
+ #tsh .ts-wheel-separator{position:absolute;top:115px;left:calc(10px + (100% - 46px)/3 + 6px);transform:translate(-50%,-50%);font-size:17px;line-height:1;z-index:2;pointer-events:none}
  #tsh .ap-wheel-wrap{flex:none;max-width:none;margin:0}
  #tsh .ap{display:none}
  #tsh #tsErr{margin:0 0 6px;font-size:11px}
@@ -474,8 +474,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 @media(max-width:360px){
  #tsh .sheet{padding-left:12px;padding-right:12px}
  #tsh .ts-group{padding:12px 8px;margin-bottom:0}
- #tsh .ts-picker-grid{gap:8px}
+  #tsh .ts-picker-grid{gap:8px}
  #tsh .ts-picker-col{gap:22px}
+ #tsh .ts-wheel-separator{left:calc(8px + (100% - 34px)/3 + 4px)}
  #tsh .ts-wheels{gap:4px}
  #tsh .ts-time-controls{gap:8px}
  #tsh .ts-time-wheels .ts-wheel-wrap{max-width:82px}
@@ -516,8 +517,9 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 <div class="ts-heading"><h2 id="tsT"></h2></div>
 <section class="ts-group ts-picker-grid" aria-label="Date and time">
 <div class="ts-picker-col"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsDayWheel" data-wheel="day" aria-label="Date"></div></div><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsHourWheel" data-wheel="hour" aria-label="Hour"></div></div></div>
-<div class="ts-picker-col ts-picker-middle"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsMinuteWheel" data-wheel="minute" aria-label="Minute"></div></div><span class="ts-wheel-separator">:</span></div>
+<div class="ts-picker-col"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsMonthWheel" data-wheel="month" aria-label="Month"></div></div><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsMinuteWheel" data-wheel="minute" aria-label="Minute"></div></div></div>
 <div class="ts-picker-col"><div class="ts-wheel-wrap"><div class="ts-wheel" id="tsYearWheel" data-wheel="year" aria-label="Year"></div></div><div class="ts-wheel-wrap ap-wheel-wrap"><div class="ts-wheel" id="tsApWheel" data-wheel="ap" aria-label="AM or PM"></div></div></div>
+<span class="ts-wheel-separator">:</span>
 </section>
 <p id="tsErr" role="alert"></p>
 <div class="ts-actions"><button class="btn" id="tsv"></button><div class="ts-secondary-actions"><button class="btn ghost" id="tcl"></button><button class="btn ghost" id="tcn"></button></div></div>
