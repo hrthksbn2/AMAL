@@ -810,7 +810,7 @@ const tsDateKey=d=>key(d);
 const tsDateLabel=d=>d.toLocaleDateString(S.lang==="ms"?"ms-MY":"en-MY",{day:"numeric",month:"long",year:"numeric"});
 const tsStamp=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
 function tsDateRefresh(){$("#tsDateLabel").textContent=tsDateLabel(tsBaseDate);$("#tsDatePicker").value=tsDateKey(tsBaseDate)}
- $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsDateRefresh();tsPrevStamp=tsPredecessor();syncAp();$("#tsErr").textContent=""});
+ $("#tsDatePicker").addEventListener("change",e=>{if(!e.target.value)return;const p=e.target.value.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);tsPrevStamp=tsPredecessor();if(tsPrevStamp!==null&&tsCandidate()<=tsPrevStamp){const min=new Date(tsPrevStamp+60000);tsBaseDate=new Date(min.getFullYear(),min.getMonth(),min.getDate());tsHour=min.getHours()%12||12;tsAp=min.getHours()<12?"am":"pm";tsMinute=min.getMinutes();tsWheelMarkup("hour",tsHour);tsWheelMarkup("minute",tsMinute)}tsDateRefresh();syncAp();$("#tsErr").textContent=""});
 function tsWheelMarkup(kind,value){
  const track=$("#"+(kind==="hour"?"tsHourTrack":"tsMinuteTrack")),total=kind==="hour"?12:60;
  track.innerHTML=Array.from({length:total*5},(_,i)=>{const v=i%total+ (kind==="hour"?1:0),label=kind==="hour"?String(v):p2(v);return `<div class="tswheel-item" data-value="${v}">${label}</div>`}).join("");
@@ -828,7 +828,7 @@ function tsWheelMark(kind,value){
 function tsValidAt(h,m,ap=tsAp,date=tsBaseDate){return tsPrevStamp===null||tsStamp(date,h%12+(ap==="pm"?12:0),m)>tsPrevStamp}
 function tsRefreshWheelValidity(){
  const hourTrack=$("#tsHourTrack"),minuteTrack=$("#tsMinuteTrack");if(!hourTrack||!minuteTrack||!tsBaseDate)return;
- hourTrack.querySelectorAll(".tswheel-item").forEach(el=>{const h=+el.dataset.value,valid=Array.from({length:60},(_,m)=>m).some(m=>tsValidAt(h,m));el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
+ hourTrack.querySelectorAll(".tswheel-item").forEach(el=>{const h=+el.dataset.value,valid=tsValidAt(h,59);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
  minuteTrack.querySelectorAll(".tswheel-item").forEach(el=>{const m=+el.dataset.value,valid=tsValidAt(tsHour,m);el.classList.toggle("disabled",!valid);el.setAttribute("aria-disabled",String(!valid))});
 }
 function tsPredecessor(){
@@ -856,9 +856,9 @@ function tsProcessHourScroll(nextIndex){
   const prev=tsHour,idx=tsHourWheelIndex+dir,now=((idx%12)+12)%12+1,nextDate=new Date(tsBaseDate);let nextAp=tsAp;
   if(dir>0&&prev===11&&now===12){if(nextAp==="pm")nextDate.setDate(nextDate.getDate()+1);nextAp=nextAp==="am"?"pm":"am"}
   else if(dir<0&&prev===12&&now===11){if(nextAp==="am")nextDate.setDate(nextDate.getDate()-1);nextAp=nextAp==="am"?"pm":"am"}
-  const valid=tsPrevStamp===null||Array.from({length:60},(_,m)=>m).some(m=>tsStamp(nextDate,now%12+(nextAp==="pm"?12:0),m)>tsPrevStamp);
-  if(!valid){tsWheelLock=true;$("#tsHourWheel").scrollTop(tsHourWheelIndex*42);tsWheelLock=false;break}
-  tsBaseDate=nextDate;tsAp=nextAp;tsHour=now;tsHourWheelIndex=idx;
+  const previousDate=tsBaseDate;tsBaseDate=nextDate;const nextPrev=tsPredecessor(),valid=nextPrev===null||tsStamp(nextDate,now%12+(nextAp==="pm"?12:0),59)>nextPrev;
+  if(!valid){tsBaseDate=previousDate;tsWheelLock=true;$("#tsHourWheel").scrollTop(tsHourWheelIndex*42);tsWheelLock=false;break}
+  tsPrevStamp=nextPrev;tsAp=nextAp;tsHour=now;tsHourWheelIndex=idx;
  }
  const total=12;if(tsHourWheelIndex<total||tsHourWheelIndex>=total*4){const idx=total*2+tsHour-1;tsHourWheelIndex=idx;tsWheelLock=true;$("#tsHourWheel").scrollTop(idx*42);tsWheelLock=false}
  tsWheelMark("hour",tsHour);tsDateRefresh();syncAp();
