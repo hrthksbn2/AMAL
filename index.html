@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-event-chronology-minimum-grey-future-dates-52">
+<meta name="habitrack-build" content="wake-sleep-event-chronology-minimum-grey-future-dates-53">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -880,8 +880,8 @@ function tsWheelListener(kind){
 }
 tsWheelListener("hour");tsWheelListener("minute");
 function openTime(w,k){
- const l=L(),t=(S.tm[k]||{})[w];tsW=w;tsK=k;tsOriginalK=k;
- const p=k.split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
+ const l=L(),entry=S.tm[k]||{},t=entry[w];tsW=w;tsK=k;tsOriginalK=k;
+ const p=(entry[w+"Date"]||k).split("-").map(Number);tsBaseDate=new Date(p[0],p[1]-1,p[2]);
  let h=w==="w"?6:22,m=0;if(t){const q=t.split(":").map(Number);h=q[0];m=q[1]}
  tsHour=h%12||12;tsAp=h<12?"am":"pm";tsMinute=m;
  tsPrevStamp=tsPredecessor();
