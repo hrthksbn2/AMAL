@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="wake-sleep-manual-number-time-input-56">
+<meta name="habitrack-build" content="wake-sleep-table-time-cell-click-fix-57">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -1090,6 +1090,8 @@ let addHoldTimer=null,addHoldConsumed=false,holdMenu=[],holdPointer=null,holdOri
  document.addEventListener("pointerup",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);if(holdMenu.length){let chosen=null;if(holdMoved){let best=Infinity;Object.keys(holdTargets).forEach(id=>{const p=holdTargets[id],d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<best){best=d;chosen=id}})}closeHoldMenu();if(chosen==="settings"){setStack=[];renderSet();$("#ss").hidden=false}else if(chosen==="organize"){if(pgN!=="table")setPage("table");enterOrg()}else if(chosen==="journal")openJournal(key(new Date()),true);else if(chosen==="table")setPage("table");else if(chosen==="dashboard")setPage("dash");else if(chosen==="calendar")setPage("cal")}holdPointer=null},{passive:true});
  document.addEventListener("pointercancel",e=>{if(holdPointer!==e.pointerId)return;clearTimeout(addHoldTimer);closeHoldMenu();holdPointer=null},{passive:true});
   document.addEventListener("click",e=>{
+  const timeCell=e.target.closest("button[data-tm]");
+  if(timeCell&&!timeCell.disabled&&!orgOn){e.preventDefault();e.stopImmediatePropagation();openTime(timeCell.dataset.tm,timeCell.dataset.k);return}
   if(addHoldConsumed){addHoldConsumed=false;return}
  const t=e.target.closest("[data-t],[data-tick-animation],[data-edit],[data-dr],[data-dsort],[data-dh],[data-szc],[data-szp],[data-stat],[data-hs],[data-ymv],[data-bs],#stx,[data-tm],[data-ap],[data-ocp],[data-ops],#tsv,#tcl,#tcn,[data-org],#ocn,[data-sw],[data-f],[data-cp],[data-ps],[data-au],[data-cd],[data-ac],[data-cc],[data-nc],[data-lang],[data-ts],[data-go],[data-bk],[data-ssa],[data-ssx],[data-sb],[data-sa],[data-hcards],[data-fc],[data-efc],[data-bu],[data-tnew],[data-tload],[data-tover],[data-tmode],[data-tpick],[data-tcancelselect],#data-tproceed,[data-tno],[data-tyes],[data-assign-cat],#catPromptAdd,#catPromptCancel,#sdl,#osv,#ocl,#ncb,#pv,#nx,#ad,#rs,#sv,#dl,.bk");
  if(!t)return;if(orgOn&&t.id!=="ocn"&&t.id!=="osv")return;const d=t.dataset;
