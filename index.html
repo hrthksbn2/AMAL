@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="habitrack-build" content="picker-wheels-left-arrows-no-colon-98">
+<meta name="habitrack-build" content="calendar-2027-monthly-pixel-events-99">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Habitrack">
@@ -335,6 +335,16 @@ html[data-pg=dash] .stk,html[data-pg=cal] .stk{border-bottom-color:var(--th)}
 .cd.fu{opacity:.4}
 .cd b{font-size:var(--s-kdn,12px);font-weight:500;color:var(--c-kdn)}
 .cd small{position:absolute;right:6px;bottom:5px;font-size:var(--s-kct,9px);color:var(--c-kct)}
+.cevents{padding:18px 0 10px}
+.cevents-title{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--c-kwd)}
+.cevent-list{display:grid;gap:0}
+.cevent{display:grid;grid-template-columns:8px 48px minmax(0,1fr);align-items:start;column-gap:10px;padding:9px 0;border-bottom:1px solid var(--th);font-size:12px;line-height:1.35}
+.cevent-pixel{width:6px;height:6px;margin-top:4px;background:var(--ac);image-rendering:pixelated}
+.cevent-date{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;color:var(--c-kwd);white-space:nowrap}
+.cevent-name{min-width:0;color:var(--ink)}
+.cevent-meta{display:block;margin-top:2px;font-size:10px;color:var(--c-kwd)}
+.cevent-empty{padding:8px 0;color:var(--c-kwd);font-size:11px}
+
 :root{--c-dcb:color-mix(in srgb,var(--ink) 6%,var(--bg));--c-dcl:color-mix(in srgb,var(--ink) 65%,var(--bg));--c-dcv:var(--ink);--c-dcs:color-mix(in srgb,var(--ink) 65%,var(--bg));--c-dhd:var(--ink);--c-dch:var(--ac);--c-dhr:var(--ink);--c-kwd:color-mix(in srgb,var(--ink) 60%,var(--bg));--c-kdn:var(--ink);--c-kct:color-mix(in srgb,var(--ink) 70%,var(--bg));--c-kfl:var(--ac);--c-kbs:color-mix(in srgb,var(--ink) 5%,var(--bg));--c-ktd:var(--ink)}
 .journal-open .stk{display:none!important}
 /* Settings typography is locked to Plus Jakarta Sans */
@@ -1057,12 +1067,72 @@ function renderDash(){
  ${chartSVG(trendData(dashRange,sel?sel.id:null))}
  <div class="fs drp"><p class="dh">${l.dbh} · ${["Default","Most active","Least active","Most consistent"][dashSort]}</p><button data-dsort="cycle" aria-label="${["Default","Most active","Least active","Most consistent"][dashSort]}" title="${["Default","Most active","Least active","Most consistent"][dashSort]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button></div>
  ${dashSorted().map(h=>{const v=hPct(h,3);return `<button class="hb${dashHabit===h.id?" on":""}" data-dh="${h.id}" style="--ck:${hcl(h)}"><span class="hb-label">${esc(h.n)}</span><i class="hb-bar"><u style="width:${v}%"></u></i><span class="hb-pct">${v}%</span></button>`}).join("")}</div>`}
+const CAL_EVENTS_2027=[
+["01-01","Tahun Baharu","Melaka, N. Sembilan, Pahang, Perak, Pulau Pinang, Sabah, Sarawak, Selangor, Wilayah Persekutuan","cuti"],
+["01-06","Israk dan Mikraj","Kedah, N. Sembilan, Perlis, Terengganu","cuti"],
+["01-14","Hari Keputeraan Yang di-Pertuan Besar Negeri Sembilan","N. Sembilan","cuti"],
+["01-22","Hari Thaipusam","Johor, Kuala Lumpur, Putrajaya, N. Sembilan, Perak, Pulau Pinang, Selangor","cuti"],
+["02-01","Hari Wilayah Persekutuan","Kuala Lumpur, Labuan, Putrajaya","cuti"],
+["02-06","Tahun Baharu Cina","Semua negeri","cuti"],
+["02-07","Tahun Baharu Cina (Hari Kedua)","Semua negeri kecuali Kelantan dan Terengganu; cuti negeri di Kelantan dan Terengganu","cuti"],
+["02-08","Awal Ramadan","Johor, Kedah","cuti"],
+["02-20","Hari Pengisytiharan Tarikh Kemerdekaan","Melaka","cuti"],
+["02-24","Hari Nuzul Al-Quran","Kuala Lumpur, Labuan, Putrajaya, Kelantan, Pahang, Perak, Perlis, Pulau Pinang, Selangor, Terengganu","cuti"],
+["03-04","Hari Ulang Tahun Pertabalan Sultan Terengganu","Terengganu","cuti"],
+["03-08","Hari Wanita Antarabangsa","Peringatan antarabangsa","penting"],
+["03-10","Hari Raya Puasa","Semua negeri (tertakluk pengesahan)","cuti"],
+["03-11","Hari Raya Puasa (Hari Kedua)","Semua negeri (tertakluk pengesahan)","cuti"],
+["03-12","Hari Raya Puasa (Hari Ketiga)","Melaka","cuti"],
+["03-23","Hari Keputeraan Sultan Johor","Johor","cuti"],
+["03-26","Good Friday","Sabah, Sarawak","cuti"],
+["03-30","Hari Jadi Yang di-Pertua Negeri Sabah","Sabah","cuti"],
+["04-22","Hari Bumi","Peringatan antarabangsa","penting"],
+["04-26","Hari Keputeraan Sultan Terengganu","Terengganu","cuti"],
+["05-01","Hari Pekerja","Semua negeri","cuti"],
+["05-16","Hari Arafah","Kelantan, Terengganu","cuti"],
+["05-17","Hari Raya Qurban","Semua negeri (tertakluk pengesahan)","cuti"],
+["05-17","Hari Ulang Tahun Keputeraan Raja Perlis","Perlis","cuti"],
+["05-18","Hari Raya Qurban (Hari Kedua)","Kelantan, Terengganu; Kedah dan Perlis mengikut cuti negeri","cuti"],
+["05-20","Hari Wesak","Semua negeri","cuti"],
+["05-22","Hari Hol Almarhum Sultan Ahmad Shah","Pahang","cuti"],
+["05-30","Pesta Kaamatan","Sabah, Labuan","cuti"],
+["05-31","Pesta Kaamatan (Hari Kedua)","Sabah, Labuan","cuti"],
+["06-01","Perayaan Hari Gawai Dayak","Sarawak","cuti"],
+["06-02","Perayaan Hari Gawai Dayak (Hari Kedua)","Sarawak","cuti"],
+["06-05","Hari Alam Sekitar Sedunia","Peringatan antarabangsa","penting"],
+["06-06","Awal Muharam (Maal Hijrah)","Semua negeri","cuti"],
+["06-07","Hari Keputeraan Rasmi Yang di-Pertuan Agong","Semua negeri","cuti"],
+["06-20","Hari Keputeraan Sultan Kedah","Kedah","cuti"],
+["07-07","Hari Ulang Tahun Perisytiharan Tapak Warisan Dunia","Pulau Pinang","cuti"],
+["07-10","Hari Jadi Yang di-Pertua Negeri Pulau Pinang","Pulau Pinang","cuti"],
+["07-11","Hari Hol Almarhum Sultan Iskandar","Johor","cuti"],
+["07-22","Hari Kemerdekaan Sarawak","Sarawak","cuti"],
+["07-30","Hari Keputeraan Sultan Pahang","Pahang","cuti"],
+["08-15","Maulidur Rasul","Semua negeri","cuti"],
+["08-24","Hari Jadi Yang di-Pertua Negeri Melaka","Melaka","cuti"],
+["08-31","Hari Kebangsaan","Semua negeri","cuti"],
+["09-08","Hari Literasi Antarabangsa","Peringatan antarabangsa","penting"],
+["09-16","Hari Malaysia","Semua negeri","cuti"],
+["09-29","Hari Keputeraan Sultan Kelantan","Kelantan","cuti"],
+["09-30","Hari Keputeraan Sultan Kelantan (Hari Kedua)","Kelantan","cuti"],
+["10-09","Hari Jadi Yang di-Pertua Negeri Sarawak","Sarawak","cuti"],
+["10-28","Hari Deepavali","Semua negeri kecuali Sarawak (tertakluk pengesahan)","cuti"],
+["11-05","Hari Keputeraan Sultan Perak","Perak","cuti"],
+["11-20","Hari Kanak-Kanak Sedunia","Peringatan antarabangsa","penting"],
+["12-01","Hari AIDS Sedunia","Peringatan antarabangsa","penting"],
+["12-11","Hari Keputeraan Sultan Selangor","Selangor","cuti"],
+["12-25","Hari Krismas","Semua negeri","cuti"],
+["12-26","Israk dan Mikraj","Kedah, N. Sembilan, Perlis, Terengganu","cuti"]
+];
 function renderCal(){
  const l=L(),y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,tk=key(new Date()),ids=S.habits.map(h=>h.id);
  let cells="";for(let i=0;i<first;i++)cells+="<span></span>";
  for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d),we=[0,6].includes(new Date(y,m,d).getDay()),fu=k>tk,p=Math.round(100*dayPct(k,ids)),cnt=(S.logs[k]||[]).filter(id=>ids.includes(id)).length;
   cells+=`<div class="cd${we?" we":""}${k===tk?" td":""}${fu?" fu":""}" style="--p:${p}%"><b>${d}</b>${fu||!ids.length?"":`<small>${cnt}/${ids.length}</small>`}</div>`}
- $("#cal").innerHTML=`<div class="cwrap"><div class="cwh">${[1,2,3,4,5,6,0].map(i=>`<i>${l.wd[i]}</i>`).join("")}</div><div class="cg">${cells}</div></div>`}
+ const monthEvents=y===2027?CAL_EVENTS_2027.filter(e=>+e[0].slice(0,2)===m+1):[];
+ const eventRows=monthEvents.map(e=>{const [mm,dd]=e[0].split("-"),kind=e[3]==="cuti"?"Cuti umum":"Hari penting";return `<div class="cevent"><i class="cevent-pixel" style="background:${e[3]==="cuti"?"var(--ac)":"var(--ink)"}"></i><time class="cevent-date">${dd} ${l.mo[m].slice(0,3)}</time><span class="cevent-name">${esc(e[1])}<small class="cevent-meta">${kind} · ${esc(e[2])}</small></span></div>`}).join("");
+ const eventSection=`<section class="cevents" aria-label="Events"><h2 class="cevents-title">2027 · Events</h2><div class="cevent-list">${eventRows||'<div class="cevent-empty">Tiada event disenaraikan untuk bulan ini.</div>'}</div></section>`;
+ $("#cal").innerHTML=`<div class="cwrap"><div class="cwh">${[1,2,3,4,5,6,0].map(i=>`<i>${l.wd[i]}</i>`).join("")}</div><div class="cg">${cells}</div></div>${eventSection}`}
 const BOXK=["a","b","c","d","e","f"];let skIdx=0;
 const fmtA=t=>{if(!t)return "\u2013";const q=t.split(":").map(Number);return (((q[0]+11)%12)+1)+":"+p2(q[1])+(q[0]<12?"AM":"PM")};
 function pStart(p){const t=new Date(),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(p===2)d.setDate(d.getDate()-((d.getDay()+6)%7));else if(p===3)d.setDate(1);else if(p===4)d.setMonth(0,1);return d}
